@@ -1,0 +1,41 @@
+<mujoco>
+
+    <default>
+        <default class="ur5e">
+            <material specular="0.5" shininess="0.25"/>
+            <joint axis="0 1 0" range="-6.28319 6.28319" armature="0.1"/>
+            <general gaintype="fixed" biastype="affine" ctrlrange="-6.2831 6.2831" gainprm="2000" biasprm="0 -2000 -400" forcerange="-150 150"/>
+            <default class="size3">
+                <default class="size3_limited">
+                    <joint range="-3.1415 3.1415"/>
+                    <general ctrlrange="-3.1415 3.1415"/>
+                </default>
+            </default>
+            <default class="size1">
+                <general gainprm="500" biasprm="0 -500 -100" forcerange="-28 28"/>
+            </default>
+        </default>
+    </default>
+    
+    <!-- note: this order needs to match the joint order! -->
+    <actuator>
+
+        <!-- left arm -->
+        <general class="size3" name="l_shoulder_pan_motor" joint="l_shoulder_pan_joint"/>
+        <general class="size3" name="l_shoulder_lift_motor" joint="l_shoulder_lift_joint"/>
+        <general class="size3_limited" name="l_elbow_motor" joint="l_elbow_joint"/>
+        <general class="size1" name="l_wrist_1_motor" joint="l_wrist_1_joint"/>
+        <general class="size1" name="l_wrist_2_motor" joint="l_wrist_2_joint"/>
+        <general class="size1" name="l_wrist_3_motor" joint="l_wrist_3_joint"/>
+        
+        <!-- right arm -->
+        <general class="size3" name="r_shoulder_pan_motor" joint="r_shoulder_pan_joint"/>
+        <general class="size3" name="r_shoulder_lift_motor" joint="r_shoulder_lift_joint"/>
+        <general class="size3_limited" name="r_elbow_motor" joint="r_elbow_joint"/>
+        <general class="size1" name="r_wrist_1_motor" joint="r_wrist_1_joint"/>
+        <general class="size1" name="r_wrist_2_motor" joint="r_wrist_2_joint"/>
+        <general class="size1" name="r_wrist_3_motor" joint="r_wrist_3_joint"/>
+
+    </actuator>
+
+</mujoco>

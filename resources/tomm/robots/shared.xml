@@ -1,0 +1,40 @@
+<mujoco>
+
+  <compiler angle="radian" meshdir="../meshes/" assetdir="../assets/" autolimits="true"/>
+  
+  <statistic meansize="0.220367" extent="1.56832" center="-0.0635782 -0.134628 0.725282"/>
+
+  <option timestep="1e-3" noslip_iterations="3"> </option>
+
+  <visual>
+    <map znear=".01"/>
+    <quality shadowsize="2048"/>
+    <global elevation="-15"/>
+  </visual>
+
+  <asset>
+    <texture name="blue_grid" type="2d" builtin="checker" rgb1=".02 .14 .44" rgb2=".27 .55 1" width="300" height="300" mark="edge" markrgb="1 1 1"/>
+    <material name="blue_grid" texture="blue_grid" texrepeat="1 1" texuniform="true" reflectance=".2"/>
+
+    <texture name="grey_grid" type="2d" builtin="checker" rgb1=".26 .26 .26" rgb2=".6 .6 .6" width="300" height="300" mark="edge" markrgb="1 1 1"/>
+    <material name="grey_grid" texture="grey_grid" texrepeat="1 1" texuniform="true" reflectance=".2"/>
+    <texture name="skybox" type="skybox" builtin="gradient" rgb1=".66 .79 1" rgb2=".9 .91 .93" width="800" height="800"/>
+
+    <texture name="graycube" type="cube" fileup="grayup.png"
+             fileback="grayback.png" filedown="graydown.png"
+             filefront="grayfront.png" fileleft="grayleft.png"
+             fileright="grayright.png"/>
+    <material name="graycube" texture="graycube"/>
+
+    <mesh name="Base" file="Base.stl"/>
+    <mesh name="Shoulder" file="Shoulder.stl"/>
+    <mesh name="UpperArm" file="UpperArm.stl"/>
+    <mesh name="Forearm" file="Forearm.stl"/>
+    <mesh name="Wrist1" file="Wrist1.stl"/>
+    <mesh name="Wrist2" file="Wrist2.stl"/>
+    <mesh name="Wrist3" file="Wrist3.stl"/>
+    <mesh name="hand_mount" file="hand_mount.stl"/>
+
+  </asset>
+
+</mujoco>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="world">
+
+	<include file="shared.xml"></include>
+
+	<default>
+		<geom friction="1.0"/>
+	</default>
+
+	<worldbody>
+		<body name="cube" pos="0.4 0.0 0.2" quat="0 0 0 1">
+			<geom name="object:geom" type="box" size="0.1845 0.14175 0.117" mass=".15" material="graycube"/>
+			<body name="dummy_cube" pos="0 0 0" quat="0 0 0 1">
+				<geom name="dummy_geom" type="box" size="0.01 0.01 0.01" mass=".05"/>
+			</body>
+		</body>
+	</worldbody>
+
+</mujoco>

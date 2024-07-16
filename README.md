@@ -18,3 +18,6 @@
         tf_cell_base = tf_rootCell_base * cell
 
 token: UL7QnpdyYK9UkXSeuz7H
+
+### Install
+./_isaac_lab/isaaclab.sh -p -m pip install -e ./exts/extension

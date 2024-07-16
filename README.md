@@ -11,7 +11,7 @@
 
     All other cell transformation
 
-        cell
+        cell  
 
     Overall transformation of the cell wrt to the robot joint
 

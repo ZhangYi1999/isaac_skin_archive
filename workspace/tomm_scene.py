@@ -12,4 +12,4 @@ from sensors import SkinRayCasterCfg
 
 @configclass
 class TommManipulationScene(InteractiveSceneCfg):
-    """Configuration for a cart-pole scene."""
+    """Configuration for a Tomm scene."""

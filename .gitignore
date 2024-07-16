@@ -9,10 +9,12 @@
 **/.thumbs
 
 # No USD files allowed in the repo
-**/*.usd
-**/*.usda
-**/*.usdc
-**/*.usdz
+# **/*.usd
+# **/*.usda
+# **/*.usdc
+# **/*.usdz
+
+_isaac_lab
 
 # Python
 .DS_Store

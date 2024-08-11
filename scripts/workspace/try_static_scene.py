@@ -24,10 +24,10 @@ from omni.isaac.lab.scene import InteractiveScene
 from omni.isaac.lab.utils.math import subtract_frame_transforms
 from omni.isaac.lab.utils.timer import Timer
 
-# from test_scene import TestStaticRaycastSceneCfg as MySceneCfg
+from test_scene import TestStaticRaycastSceneCfg as MySceneCfg
 
 # from tomm_scene import TommManipulationSceneCfg
-from skin_scene import TestSkinSceneCfg as MySceneCfg
+# from skin_scene import TestSkinSceneCfg as MySceneCfg
 
 
 def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):

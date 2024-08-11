@@ -31,8 +31,38 @@ class TestSkinSceneCfg(InteractiveSceneCfg):
     robot = TOMM_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")  # type: ignore
 
     # create a skin sensor
-    skin = SkinCfg(
-        prim_path="/World/Skin",
+    # lower_left_skin = SkinCfg(
+    #     prim_path="/World/Skin_lower_left",
+    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
+    #     config_file_path="./resources/tomm/skin/left_arm/lower_left.xml",
+    # )
+
+    upper_left_skin = SkinCfg(
+        prim_path="/World/Skin_upper_left",
         attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
-        config_file_path="/home/yi/Isaac_Sim_Simulation/isaac_skin_simulation/resources/tomm/skin/left_arm/lower_left.xml",
+        config_file_path="./resources/tomm/skin/left_arm/upper_left.xml",
     )
+
+    # left_block_skin = SkinCfg(
+    #     prim_path="/World/Skin_left_block",
+    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
+    #     config_file_path="./resources/tomm/skin/left_block/left_block.xml",
+    # )
+
+    # lower_right_skin = SkinCfg(
+    #     prim_path="/World/Skin_lower_right",
+    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
+    #     config_file_path="./resources/tomm/skin/right_arm/lower_right.xml",
+    # )
+
+    # upper_right_skin = SkinCfg(
+    #     prim_path="/World/Skin_upper_right",
+    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
+    #     config_file_path="./resources/tomm/skin/right_arm/upper_right.xml",
+    # )
+
+    # right_block_skin = SkinCfg(
+    #     prim_path="/World/Skin_right_block",
+    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
+    #     config_file_path="./resources/tomm/skin/right_block/right_block.xml",
+    # )

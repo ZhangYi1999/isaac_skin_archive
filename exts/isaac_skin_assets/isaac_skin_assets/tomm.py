@@ -1,5 +1,6 @@
 # Mimic from Franka tomm config
 
+
 import omni.isaac.lab.sim as sim_utils
 from omni.isaac.lab.actuators import ImplicitActuatorCfg
 from omni.isaac.lab.assets.articulation import ArticulationCfg
@@ -11,7 +12,7 @@ from omni.isaac.lab.utils.assets import ISAACLAB_NUCLEUS_DIR
 
 TOMM_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
-        usd_path="./resources/tomm/robots/tomm/tomm.usd",
+        usd_path="./resources/usd/from_urdf/tomm.usd",
         activate_contact_sensors=False,
         rigid_props=sim_utils.RigidBodyPropertiesCfg(
             disable_gravity=False,
@@ -23,29 +24,38 @@ TOMM_CFG = ArticulationCfg(
         # collision_props=sim_utils.CollisionPropertiesCfg(contact_offset=0.005, rest_offset=0.0),
     ),
     init_state=ArticulationCfg.InitialStateCfg(
-        joint_pos={".*_shoulder_.*_joint": 0.0, ".*_elbow_joint": 0.0, ".*_wrist_.*_joint": 0.0},
+        pos=(0, 0, 0.5),
+        joint_pos={
+            "l_shoulder_pan_joint": 1.97,
+            "r_shoulder_pan_joint": -1.97,
+            ".*_shoulder_lift_joint": -1.50,
+            "l_elbow_joint": -1.57,
+            "r_elbow_joint": 1.57,
+            ".*_wrist_1_joint": -1.57,
+            ".*_wrist_[2-3]_joint": 0.0,
+        },
     ),
     actuators={
         "tomm_shoulder": ImplicitActuatorCfg(
             joint_names_expr=[".*_shoulder_.*_joint"],
             effort_limit=87.0,
             velocity_limit=2.175,
-            stiffness=2e3,
-            damping=4.0,
+            stiffness=1e6,
+            damping=0.0,
         ),
         "tomm_forearm": ImplicitActuatorCfg(
             joint_names_expr=[".*_elbow_joint"],
             effort_limit=12.0,
             velocity_limit=2.61,
-            stiffness=2e3,
-            damping=4.0,
+            stiffness=1e6,
+            damping=0.0,
         ),
         "tomm_hand": ImplicitActuatorCfg(
             joint_names_expr=[".*_wrist_.*_joint"],
             effort_limit=200.0,
             velocity_limit=0.2,
-            stiffness=2e3,
-            damping=1e2,
+            stiffness=1e6,
+            damping=0.0,
         ),
     },
     soft_joint_pos_limit_factor=1.0,

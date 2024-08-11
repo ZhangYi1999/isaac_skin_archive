@@ -18,6 +18,13 @@ class SkinData:
     Shape is (N, 4), where N is the number of cells.
     """
 
+    ray_hits_w: torch.Tensor = None
+    """The ray hit positions in the world frame.
+
+    Shape is (N, B, 3), where N is the number of sensors, B is the number of rays
+    in the scan pattern per sensor.
+    """
+
     proximity: torch.Tensor = None
     """The proximity sensor data in distance from skin cell origin along the normal.
 

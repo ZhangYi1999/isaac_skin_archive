@@ -20,4 +20,6 @@
 token: UL7QnpdyYK9UkXSeuz7H
   
 ### Install
-./_isaac_lab/isaaclab.sh -p -m pip install -e ./exts/extension
+./_isaac_lab/isaaclab.sh -p -m pip install -e ./exts/isaac_skin
+./_isaac_lab/isaaclab.sh -p -m pip install -e ./exts/isaac_skin_assets
+./_isaac_lab/isaaclab.sh -p -m pip install -e ./exts/isaac_skin_task

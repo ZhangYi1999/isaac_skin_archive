@@ -10,6 +10,8 @@ import carb
 import omni.physics.tensors.impl.api as physx
 import warp as wp
 from omni.isaac.core.prims import XFormPrimView
+from omni.isaac.core.utils.transformations import pose_from_tf_matrix, tf_matrices_from_poses
+
 from pxr import UsdGeom, UsdPhysics, PhysxSchema
 
 import omni.isaac.lab.sim as sim_utils
@@ -17,11 +19,11 @@ import omni.isaac.lab.utils.string as string_utils
 from omni.isaac.lab.markers import VisualizationMarkers
 from omni.isaac.lab.terrains.trimesh.utils import make_plane
 from omni.isaac.lab.utils.math import convert_quat, quat_apply, quat_apply_yaw, quat_from_matrix
-from omni.isaac.lab.utils.warp import convert_to_warp_mesh, raycast_mesh
+from omni.isaac.lab.utils.warp import convert_to_warp_mesh
 
 from omni.isaac.lab.sensors import SensorBase
 from .skin_data import SkinData
-from isaac_skin.utils import load_skin_xml, quat_from_np_matrix
+from isaac_skin.utils import load_skin_xml, transform_mesh, raycast_mesh
 
 if TYPE_CHECKING:
     from .skin_cfg import SkinCfg
@@ -47,8 +49,11 @@ class Skin(SensorBase):
         super().__init__(cfg)
         self._data = SkinData()
 
+        ray_starts = []
+        ray_directions = []
+
         # read_config_file
-        base_prim_path, root_pos, root_rot_matrix, cells = load_skin_xml(self.cfg.config_file_path)
+        base_prim_path, root_pos, root_quat, cells = load_skin_xml(self.cfg.config_file_path)
 
         base_link_name = base_prim_path.split("/")[-1]
 
@@ -56,11 +61,27 @@ class Skin(SensorBase):
 
         cell_path = cell_path.format(ENV_REGEX_NS="/World/envs/env_.*")
 
+        root_tf = tf_matrices_from_poses(root_pos, root_quat.reshape(1, -1))
+
         # spawn the asset
         for cell in cells:
             cell_id = cell["id"]
-            cell_translation = tuple((root_pos + cell["pos"]).flatten())
-            # cell_orientation = tuple(quat_from_np_matrix(root_rot_matrix * cell["rot"]).flatten())
+
+            cell_tf = tf_matrices_from_poses(cell["pos"], cell["quat"].reshape(1, -1))
+
+            cell_real_tf = root_tf @ cell_tf
+
+            cell_translation = cell_real_tf[0, 0:3, 3]
+
+            ray_starts.append(cell_translation)
+
+            t = tuple(cell_translation.cpu().numpy())
+
+            cell_rotation_matrix = quat_from_matrix(cell_real_tf[0, 0:3, 0:3])
+
+            ray_directions.append(cell_rotation_matrix @ torch.tensor([0, 0, 1], device=self._device))
+
+            q = tuple(cell_rotation_matrix.cpu().numpy())
 
             sim_utils.spawn_cylinder(
                 prim_path=cell_path + f"_{cell_id}",
@@ -69,11 +90,14 @@ class Skin(SensorBase):
                     height=0.001,
                     collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
                     physics_material=sim_utils.RigidBodyMaterialCfg(),
-                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(1.0, 0.5, 0.5)),
+                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.1, 1.0, 0.1)),
                 ),
-                translation=cell_translation,
-                orientation=(1, 0, 0, 0),
+                translation=t,
+                orientation=q,
             )
+
+        self.ray_starts = torch.tensor(ray_starts, device=self._device)
+        self.ray_directions = torch.tensor(ray_directions, device=self._device)
 
         # set the joint
 
@@ -129,15 +153,14 @@ class Skin(SensorBase):
         if not found_supported_prim_class:
             raise RuntimeError(f"Failed to find a valid prim view class for the prim paths: {self.cfg.prim_path}")
 
+        # load the meshes by parsing the stage
+        self._initialize_warp_meshes()
+        # initialize the ray start and directions
+        self._initialize_rays_impl()
+
     def _initialize_rays_impl(self):
         # compute ray stars and directions
-        self.ray_starts, self.ray_directions = self.cfg.pattern_cfg.func(self.cfg.pattern_cfg, self._device)
         self.num_rays = len(self.ray_directions)
-        # apply offset transformation to the rays
-        offset_pos = torch.tensor(list(self.cfg.offset.pos), device=self._device)
-        offset_quat = torch.tensor(list(self.cfg.offset.rot), device=self._device)
-        self.ray_directions = quat_apply(offset_quat.repeat(len(self.ray_directions), 1), self.ray_directions)
-        self.ray_starts += offset_pos
         # repeat the rays for each sensor
         self.ray_starts = self.ray_starts.repeat(self._view.count, 1, 1)
         self.ray_directions = self.ray_directions.repeat(self._view.count, 1, 1)
@@ -147,15 +170,157 @@ class Skin(SensorBase):
         self._data.pos_w = torch.zeros(self._view.count, 3, device=self._device)
         self._data.quat_w = torch.zeros(self._view.count, 4, device=self._device)
         self._data.ray_hits_w = torch.zeros(self._view.count, self.num_rays, 3, device=self._device)
+        self._data.proximity = torch.zeros(self._view.count, 1, device=self._device)
+        self._data.net_forces_w = torch.zeros(self._view.count, 3, device=self._device)
+
+    def _initialize_warp_meshes(self):
+        # check number of mesh prims provided
+
+        if len(self.cfg.target_mesh_prim_paths) != 1:
+            raise NotImplementedError(
+                f"SkinRayCaster currently only supports one mesh prim in each environment. Received: {len(self.cfg.target_mesh_prim_paths)}"
+            )
+
+        mesh_regex = self.cfg.target_mesh_prim_paths[0].format(ENV_REGEX_NS="/World/envs/env_.*")
+        self.cfg.target_mesh_prim_paths[0] = self.cfg.target_mesh_prim_paths[0].format(
+            ENV_REGEX_NS="/World/envs/env_{ENV_ID}"
+        )
+
+        self._meshview = XFormPrimView(mesh_regex, reset_xform_properties=False)
+
+        meshes = sim_utils.find_matching_prim_paths(mesh_regex)
+
+        # read prims to ray-cast
+        for mesh_prim_path in meshes:
+            # check if mesh already casted into warp mesh
+            if mesh_prim_path in Skin.meshes:
+                continue
+
+            # check if the prim is a plane - handle PhysX plane as a special case
+            # if a plane exists then we need to create an infinite mesh that is a plane
+            mesh_prim = sim_utils.get_first_matching_child_prim(
+                mesh_prim_path, lambda prim: prim.GetTypeName() == "Plane"
+            )
+            # if we did not find a plane then we need to read the mesh
+            if mesh_prim is None:
+                # obtain the mesh prim
+                mesh_prim = sim_utils.get_first_matching_child_prim(
+                    mesh_prim_path, lambda prim: prim.GetTypeName() == "Mesh"
+                )
+                # check if valid
+                if mesh_prim is None or not mesh_prim.IsValid():
+                    raise RuntimeError(f"Invalid mesh prim path: {mesh_prim_path}")
+                # cast into UsdGeomMesh
+                mesh_prim = UsdGeom.Mesh(mesh_prim)
+                # read the vertices and faces
+                points = np.asarray(mesh_prim.GetPointsAttr().Get())
+                indices = np.asarray(mesh_prim.GetFaceVertexIndicesAttr().Get())
+                wp_mesh = convert_to_warp_mesh(points, indices, device=self.device)
+                # print info
+                carb.log_info(
+                    f"Read mesh prim: {mesh_prim.GetPath()} with {len(points)} vertices and {len(indices)} faces."
+                )
+            else:
+                mesh = make_plane(size=(2e6, 2e6), height=0.0, center_zero=True)
+                wp_mesh = convert_to_warp_mesh(mesh.vertices, mesh.faces, device=self.device)
+                # print info
+                carb.log_info(f"Created infinite plane mesh prim: {mesh_prim.GetPath()}.")
+            # add the warp mesh to the list
+            Skin.meshes[mesh_prim_path] = wp_mesh
+
+        # throw an error if no meshes are found
+        if all([mesh_prim_path not in Skin.meshes for mesh_prim_path in meshes]):
+            raise RuntimeError(f"No meshes found for ray-casting! Please check the mesh prim paths: {mesh_regex}")
 
     def _update_buffers_impl(self, env_ids: Sequence[int]):
-        pass
+        """Fills the buffers of the sensor data."""
+        # obtain the poses of the sensors
+        if isinstance(self._view, XFormPrimView):
+            pos_w, quat_w = self._view.get_world_poses(env_ids)
+        elif isinstance(self._view, physx.ArticulationView):
+            pos_w, quat_w = self._view.get_root_transforms()[env_ids].split([3, 4], dim=-1)
+            quat_w = convert_quat(quat_w, to="wxyz")
+        elif isinstance(self._view, physx.RigidBodyView):
+            pos_w, quat_w = self._view.get_transforms()[env_ids].split([3, 4], dim=-1)
+            quat_w = convert_quat(quat_w, to="wxyz")
+        else:
+            raise RuntimeError(f"Unsupported view type: {type(self._view)}")
+        # note: we clone here because we are read-only operations
+        pos_w = pos_w.clone()
+        quat_w = quat_w.clone()
+        # apply drift
+        pos_w += self.drift[env_ids]
+        # store the poses
+        self._data.pos_w[env_ids] = pos_w
+        self._data.quat_w[env_ids] = quat_w
+
+        # ray cast based on the sensor poses
+
+        # full orientation is considered
+        ray_starts_w = quat_apply(quat_w.repeat(1, self.num_rays), self.ray_starts[env_ids])
+        ray_starts_w += pos_w.unsqueeze(1)
+        ray_directions_w = quat_apply(quat_w.repeat(1, self.num_rays), self.ray_directions[env_ids])
+        # ray cast and store the hits
+        # TODO: Make this work for multiple meshes?
+
+        mesh_ids = []
+
+        for env_id in env_ids:
+            mesh_path = self.cfg.target_mesh_prim_paths[0].format(ENV_ID=env_id)
+            mesh = Skin.meshes[mesh_path]
+
+            x_form = self._meshview.get_world_poses([env_id.item()])
+            new_mesh = transform_mesh(mesh, x_form)
+
+            Skin.transformed_meshes[mesh_path] = new_mesh
+            mesh_ids.append(new_mesh.id)
+
+        ray_hits_w_output, ray_distance_output, ray_normal_output, ray_face_id_output = raycast_mesh(
+            ray_starts_w,
+            ray_directions_w,
+            max_dist=self.cfg.max_distance,
+            mesh_ids=mesh_ids,  # SkinRayCaster.meshes[self.cfg.mesh_prim_paths[0]],
+            mesh_device="cuda:0",
+            return_distance=True,
+            return_normal=True,
+            return_face_id=True,
+        )
+        self._data.ray_hits_w[env_ids] = ray_hits_w_output
 
     def _set_debug_vis_impl(self, debug_vis: bool):
-        pass
+        # set visibility of markers
+        # note: parent only deals with callbacks. not their visibility
+        if debug_vis:
+            if not hasattr(self, "ray_visualizer"):
+                self.ray_visualizer = VisualizationMarkers(self.cfg.visualizer_cfg)
+            # set their visibility to true
+            self.ray_visualizer.set_visibility(True)
+        else:
+            if hasattr(self, "ray_visualizer"):
+                self.ray_visualizer.set_visibility(False)
 
     def _debug_vis_callback(self, event):
-        pass
+        # show ray hit positions
+        env_ids = torch.tensor([0], device=self._device)
+        if isinstance(self._view, XFormPrimView):
+            pos_w, quat_w = self._view.get_world_poses(env_ids)
+        elif isinstance(self._view, physx.ArticulationView):
+            pos_w, quat_w = self._view.get_root_transforms()[env_ids].split([3, 4], dim=-1)
+            quat_w = convert_quat(quat_w, to="wxyz")
+        elif isinstance(self._view, physx.RigidBodyView):
+            pos_w, quat_w = self._view.get_transforms()[env_ids].split([3, 4], dim=-1)
+            quat_w = convert_quat(quat_w, to="wxyz")
+        else:
+            raise RuntimeError(f"Unsupported view type: {type(self._view)}")
+
+        # note: we clone here because we are read-only operations
+        pos_w = pos_w.clone()
+        quat_w = quat_w.clone()
+        pos_w += self.drift[env_ids]
+        ray_starts_w = quat_apply(quat_w.repeat(1, self.num_rays), self.ray_starts[env_ids])
+        ray_starts_w += pos_w.unsqueeze(1)
+        self.ray_visualizer.visualize(ray_starts_w.view(-1, 3))
+        # self.ray_visualizer.visualize(self._data.ray_hits_w.view(-1, 3))
 
     def _invalidate_initialize_callback(self, event):
         # call parent

@@ -24,6 +24,14 @@
             "envFile": "${workspaceFolder}/.vscode/.python.env",
         },
         {
+            "name": "Python: Static Scene",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/workspace/try_static_scene.py",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.vscode/.python.env",
+        },
+        {
             "name": "Python: Train Environment",
             "type": "debugpy",
             "request": "launch",

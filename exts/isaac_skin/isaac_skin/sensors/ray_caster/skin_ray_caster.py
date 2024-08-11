@@ -24,7 +24,7 @@ from .skin_ray_caster_data import SkinRayCasterData
 if TYPE_CHECKING:
     from .skin_ray_caster_cfg import SkinRayCasterCfg
 
-from .utils import transform_mesh, raycast_mesh
+from isaac_skin.utils import transform_mesh, raycast_mesh
 
 
 class SkinRayCaster(SensorBase):

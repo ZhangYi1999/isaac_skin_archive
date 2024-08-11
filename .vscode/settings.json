@@ -802,7 +802,10 @@
         "/home/yi/.local/share/ov/pkg/isaac-sim-4.0.0/python_packages",
 		"/home/yi/Isaac_Sim_Simulation/IsaacLab/source/extensions/omni.isaac.lab_tasks",
         "/home/yi/Isaac_Sim_Simulation/IsaacLab/source/extensions/omni.isaac.lab_assets",
-        "/home/yi/Isaac_Sim_Simulation/IsaacLab/source/extensions/omni.isaac.lab"
+        "/home/yi/Isaac_Sim_Simulation/IsaacLab/source/extensions/omni.isaac.lab",
+        "${workspaceFolder}/exts/isaac_skin",
+        "${workspaceFolder}/exts/isaac_skin_assets",
+        "${workspaceFolder}/exts/isaac_skin_task"
     ],
     "cmake.ignoreCMakeListsMissing": true
 }

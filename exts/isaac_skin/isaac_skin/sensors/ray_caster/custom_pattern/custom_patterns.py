@@ -6,10 +6,11 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from . import custom_patterns_cfg
 
+
 # self-define
-def circle_pattern(cfg: CirclePatternCfg, device: str) -> tuple[torch.Tensor, torch.Tensor]:
+def circle_pattern(cfg: custom_patterns_cfg.CirclePatternCfg, device: str) -> tuple[torch.Tensor, torch.Tensor]:
     """Generate a circular pattern with rays originating from a single circle and shooting outward.
-    
+
     Args:
         cfg: The configuration instance containing the `radius` and `num_rays` parameters.
         device: The device to create the pattern on.
@@ -29,7 +30,7 @@ def circle_pattern(cfg: CirclePatternCfg, device: str) -> tuple[torch.Tensor, to
     # Calculate ray start positions on the circle
     x = cfg.radius * torch.cos(angles)
     y = cfg.radius * torch.sin(angles)
-    z = torch.tensor([-0.15]*cfg.num_rays+[0]*cfg.num_rays+[0.15]*cfg.num_rays,device=device)
+    z = torch.tensor([-0.15] * cfg.num_rays + [0] * cfg.num_rays + [0.15] * cfg.num_rays, device=device)
 
     ray_starts = torch.stack([x, y, z], dim=-1)
     # ray_starts = torch.tensor([[0,0,0.1]],device=device)

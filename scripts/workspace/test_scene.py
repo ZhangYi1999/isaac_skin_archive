@@ -6,8 +6,8 @@ from omni.isaac.lab.sensors import ContactSensorCfg
 from omni.isaac.lab.utils import configclass
 from omni.isaac.lab_assets import UR10_CFG  # isort:skip
 from omni.isaac.lab.utils.assets import ISAAC_NUCLEUS_DIR
-from sensors.custom_pattern import CirclePatternCfg
-from sensors import SkinRayCasterCfg
+from isaac_skin.sensors import CirclePatternCfg
+from isaac_skin.sensors import SkinRayCasterCfg
 
 
 @configclass

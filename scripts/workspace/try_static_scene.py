@@ -5,7 +5,7 @@ from omni.isaac.lab.app import AppLauncher
 # add argparse arguments
 parser = argparse.ArgumentParser(description="Tutorial on using the differential IK controller.")
 parser.add_argument("--robot", type=str, default="ur10", help="Name of the robot.")
-parser.add_argument("--num_envs", type=int, default=2, help="Number of environments to spawn.")
+parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
 # parse the arguments
@@ -23,7 +23,11 @@ from omni.isaac.lab.markers.config import FRAME_MARKER_CFG
 from omni.isaac.lab.scene import InteractiveScene
 from omni.isaac.lab.utils.math import subtract_frame_transforms
 from omni.isaac.lab.utils.timer import Timer
-from test_scene import TestStaticRaycastSceneCfg
+
+# from test_scene import TestStaticRaycastSceneCfg as MySceneCfg
+
+# from tomm_scene import TommManipulationSceneCfg
+from skin_scene import TestSkinSceneCfg as MySceneCfg
 
 
 def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
@@ -47,7 +51,7 @@ def main():
     # Set main camera
     sim.set_camera_view([2.5, 2.5, 2.5], [0.0, 0.0, 0.0])  # type: ignore
     # Design scene
-    scene_cfg = TestStaticRaycastSceneCfg(num_envs=args_cli.num_envs, env_spacing=3.0)
+    scene_cfg = MySceneCfg(num_envs=args_cli.num_envs, env_spacing=3.0)
     scene = InteractiveScene(scene_cfg)
     # Play the simulator
     # ground_prim = prim_utils.get_prim_at_path("/World/defaultGroundPlane")

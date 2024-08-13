@@ -27,42 +27,79 @@ class TestSkinSceneCfg(InteractiveSceneCfg):
         spawn=GroundPlaneCfg(),
     )
 
+    block = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Block",
+        spawn=sim_utils.MeshCuboidCfg(
+            size=(
+                0.3,
+                0.3,
+                0.3,
+            ),
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(max_depenetration_velocity=1.0, kinematic_enabled=False),
+            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
+            collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
+            physics_material=sim_utils.RigidBodyMaterialCfg(),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.2, 0.2, 0.2)),
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.3, 0.0, 0.15), rot=(1, 0, 0, 0)),
+    )
+
     # articulation
-    robot = TOMM_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")  # type: ignore
+    robot = TOMM_CFG.replace(
+        prim_path="{ENV_REGEX_NS}/Robot", init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.1), rot=(1, 0, 0, 0))
+    )  # type: ignore
 
     # create a skin sensor
-    # lower_left_skin = SkinCfg(
-    #     prim_path="/World/Skin_lower_left",
-    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/tomm/skin/left_arm/lower_left.xml",
-    # )
+    lower_left_skin = SkinCfg(
+        prim_path="/World/Skin_lower_left",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/left_arm/lower_left.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=True,
+    )
 
     upper_left_skin = SkinCfg(
         prim_path="/World/Skin_upper_left",
-        attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
-        config_file_path="./resources/tomm/skin/left_arm/upper_left.xml",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/left_arm/upper_left.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=True,
     )
 
-    # left_block_skin = SkinCfg(
-    #     prim_path="/World/Skin_left_block",
-    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/tomm/skin/left_block/left_block.xml",
-    # )
+    hand_left_skin = SkinCfg(
+        prim_path="/World/Skin_hand_left",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/left_block/left_block.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=True,
+    )
 
-    # lower_right_skin = SkinCfg(
-    #     prim_path="/World/Skin_lower_right",
-    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/tomm/skin/right_arm/lower_right.xml",
-    # )
+    lower_right_skin = SkinCfg(
+        prim_path="/World/Skin_lower_right",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/right_arm/lower_right.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=True,
+    )
 
-    # upper_right_skin = SkinCfg(
-    #     prim_path="/World/Skin_upper_right",
-    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/tomm/skin/right_arm/upper_right.xml",
-    # )
+    upper_right_skin = SkinCfg(
+        prim_path="/World/Skin_upper_right",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/right_arm/upper_right.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=True,
+    )
 
-    # right_block_skin = SkinCfg(
-    #     prim_path="/World/Skin_right_block",
-    #     attached_mesh_prim_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/tomm/skin/right_block/right_block.xml",
-    # )
+    hand_right_skin = SkinCfg(
+        prim_path="/World/Skin_hand_right",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/right_block/right_block.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=True,
+    )

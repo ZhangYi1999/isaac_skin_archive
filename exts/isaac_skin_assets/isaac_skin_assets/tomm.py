@@ -24,7 +24,7 @@ TOMM_CFG = ArticulationCfg(
         # collision_props=sim_utils.CollisionPropertiesCfg(contact_offset=0.005, rest_offset=0.0),
     ),
     init_state=ArticulationCfg.InitialStateCfg(
-        pos=(0, 0, 0.5),
+        pos=(0, 0, 0),
         joint_pos={
             "l_shoulder_pan_joint": 1.97,
             "r_shoulder_pan_joint": -1.97,

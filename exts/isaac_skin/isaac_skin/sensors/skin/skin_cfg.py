@@ -3,12 +3,13 @@
 from dataclasses import MISSING
 
 from omni.isaac.lab.markers import VisualizationMarkersCfg
-from omni.isaac.lab.markers.config import RAY_CASTER_MARKER_CFG
 from omni.isaac.lab.utils import configclass
 
 from omni.isaac.lab.sensors.sensor_base_cfg import SensorBaseCfg
 from omni.isaac.lab.sensors.ray_caster.patterns import PatternBaseCfg
 from .skin import Skin
+
+from isaac_skin.markers import RAY_CASTER_MARKER_CFG
 
 
 @configclass
@@ -28,7 +29,7 @@ class SkinCfg(SensorBaseCfg):
 
     config_file_path: str = MISSING
 
-    attached_mesh_prim_path: str = MISSING
+    attached_robot_path: str = MISSING
 
     target_mesh_prim_paths: list[str] = MISSING
     """The list of mesh primitive paths to ray cast against.

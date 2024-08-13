@@ -49,15 +49,20 @@ class Skin(SensorBase):
         super().__init__(cfg)
         self._data = SkinData()
 
-        ray_starts = []
-        ray_directions = []
+        self.ray_starts_list = []
+        self.ray_directions_list = []
+        self.cell_rotation_matrix = []
 
         # read_config_file
         base_prim_path, root_pos, root_quat, cells = load_skin_xml(self.cfg.config_file_path)
 
         base_link_name = base_prim_path.split("/")[-1]
 
-        cell_path = self.cfg.attached_mesh_prim_path + "/" + base_link_name + "/cell"
+        self.attached_mesh_prim_path = (self.cfg.attached_robot_path + "/" + base_link_name).format(
+            ENV_REGEX_NS="/World/envs/env_.*"
+        )
+
+        cell_path = self.cfg.attached_robot_path + "/" + base_link_name + "/cell"
 
         cell_path = cell_path.format(ENV_REGEX_NS="/World/envs/env_.*")
 
@@ -71,17 +76,22 @@ class Skin(SensorBase):
 
             cell_real_tf = root_tf @ cell_tf
 
-            cell_translation = cell_real_tf[0, 0:3, 3]
+            cell_translation = cell_real_tf[0, 0:3, 3].cpu().numpy()
 
-            ray_starts.append(cell_translation)
+            self.ray_starts_list.append(cell_translation.tolist())
 
-            t = tuple(cell_translation.cpu().numpy())
+            t = tuple(cell_translation)
 
-            cell_rotation_matrix = quat_from_matrix(cell_real_tf[0, 0:3, 0:3])
+            cell_rotation_matrix = cell_real_tf[0, 0:3, 0:3]
 
-            ray_directions.append(cell_rotation_matrix @ torch.tensor([0, 0, 1], device=self._device))
+            self.ray_directions_list.append(
+                (cell_rotation_matrix @ torch.tensor([0, 0, 1], dtype=cell_rotation_matrix.dtype, device="cuda:0"))
+                .cpu()
+                .numpy()
+                .tolist()
+            )
 
-            q = tuple(cell_rotation_matrix.cpu().numpy())
+            q = tuple(quat_from_matrix(cell_rotation_matrix).cpu().numpy())
 
             sim_utils.spawn_cylinder(
                 prim_path=cell_path + f"_{cell_id}",
@@ -95,11 +105,6 @@ class Skin(SensorBase):
                 translation=t,
                 orientation=q,
             )
-
-        self.ray_starts = torch.tensor(ray_starts, device=self._device)
-        self.ray_directions = torch.tensor(ray_directions, device=self._device)
-
-        # set the joint
 
     """
     Properties
@@ -135,23 +140,27 @@ class Skin(SensorBase):
         # we do this since for physics-based view classes we can access their data directly
         # otherwise we need to use the xform view class which is slower
         found_supported_prim_class = False
-        prim = sim_utils.find_first_matching_prim(self.cfg.prim_path)
+        prim = sim_utils.find_first_matching_prim(self.attached_mesh_prim_path)
         if prim is None:
-            raise RuntimeError(f"Failed to find a prim at path expression: {self.cfg.prim_path}")
+            raise RuntimeError(f"Failed to find a prim at path expression: {self.attached_mesh_prim_path}")
         # create view based on the type of prim
         if prim.HasAPI(UsdPhysics.ArticulationRootAPI):
-            self._view = self._physics_sim_view.create_articulation_view(self.cfg.prim_path.replace(".*", "*"))
+            self._view = self._physics_sim_view.create_articulation_view(
+                self.attached_mesh_prim_path.replace(".*", "*")
+            )
             found_supported_prim_class = True
         elif prim.HasAPI(UsdPhysics.RigidBodyAPI):
-            self._view = self._physics_sim_view.create_rigid_body_view(self.cfg.prim_path.replace(".*", "*"))
+            self._view = self._physics_sim_view.create_rigid_body_view(self.attached_mesh_prim_path.replace(".*", "*"))
             found_supported_prim_class = True
         else:
-            self._view = XFormPrimView(self.cfg.prim_path, reset_xform_properties=False)
+            self._view = XFormPrimView(self.attached_mesh_prim_path, reset_xform_properties=False)
             found_supported_prim_class = True
             carb.log_warn(f"The prim at path {prim.GetPath().pathString} is not a physics prim! Using XFormPrimView.")
         # check if prim view class is found
         if not found_supported_prim_class:
-            raise RuntimeError(f"Failed to find a valid prim view class for the prim paths: {self.cfg.prim_path}")
+            raise RuntimeError(
+                f"Failed to find a valid prim view class for the prim paths: {self.attached_mesh_prim_path}"
+            )
 
         # load the meshes by parsing the stage
         self._initialize_warp_meshes()
@@ -159,6 +168,9 @@ class Skin(SensorBase):
         self._initialize_rays_impl()
 
     def _initialize_rays_impl(self):
+
+        self.ray_starts = torch.tensor(self.ray_starts_list, device=self._device)
+        self.ray_directions = torch.tensor(self.ray_directions_list, device=self._device)
         # compute ray stars and directions
         self.num_rays = len(self.ray_directions)
         # repeat the rays for each sensor
@@ -170,8 +182,8 @@ class Skin(SensorBase):
         self._data.pos_w = torch.zeros(self._view.count, 3, device=self._device)
         self._data.quat_w = torch.zeros(self._view.count, 4, device=self._device)
         self._data.ray_hits_w = torch.zeros(self._view.count, self.num_rays, 3, device=self._device)
-        self._data.proximity = torch.zeros(self._view.count, 1, device=self._device)
-        self._data.net_forces_w = torch.zeros(self._view.count, 3, device=self._device)
+        self._data.proximity = torch.zeros(self.num_rays, 1, device=self._device)
+        self._data.net_forces_w = torch.zeros(self.num_rays, 3, device=self._device)
 
     def _initialize_warp_meshes(self):
         # check number of mesh prims provided
@@ -274,6 +286,7 @@ class Skin(SensorBase):
 
             Skin.transformed_meshes[mesh_path] = new_mesh
             mesh_ids.append(new_mesh.id)
+            print(new_mesh.points)
 
         ray_hits_w_output, ray_distance_output, ray_normal_output, ray_face_id_output = raycast_mesh(
             ray_starts_w,
@@ -317,9 +330,14 @@ class Skin(SensorBase):
         pos_w = pos_w.clone()
         quat_w = quat_w.clone()
         pos_w += self.drift[env_ids]
-        ray_starts_w = quat_apply(quat_w.repeat(1, self.num_rays), self.ray_starts[env_ids])
+        ray_starts_w = quat_apply(
+            quat_w.repeat(1, self.num_rays),
+            self.ray_starts[env_ids] + self.ray_directions[env_ids] * self.cfg.max_distance,
+        )
         ray_starts_w += pos_w.unsqueeze(1)
-        self.ray_visualizer.visualize(ray_starts_w.view(-1, 3))
+        visualizer_pos = ray_starts_w.view(-1, 3)
+
+        self.ray_visualizer.visualize(visualizer_pos)
         # self.ray_visualizer.visualize(self._data.ray_hits_w.view(-1, 3))
 
     def _invalidate_initialize_callback(self, event):

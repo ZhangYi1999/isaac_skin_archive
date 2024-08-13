@@ -98,17 +98,10 @@ class TestStaticRaycastSceneCfg(InteractiveSceneCfg):
         prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
     )
 
-    # block = AssetBaseCfg(
-    #     prim_path="{ENV_REGEX_NS}/Block",
-    #     spawn=sim_utils.UsdFileCfg(usd_path="/home/yi/Isaac_Sim_Simulation/isaacsim_workspace/cube.usd"),
-    #     init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0, 0.0), rot=(1, 0, 0, 0)),
-    # )
-
-    # ground plane
-    ground = AssetBaseCfg(
-        prim_path="/World/defaultGroundPlane",
-        spawn=sim_utils.GroundPlaneCfg(),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -1.05)),
+    block = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Block",
+        spawn=sim_utils.UsdFileCfg(usd_path="./resources/usd/cube.usd"),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0, 0.0), rot=(1, 0, 0, 0)),
     )
 
     # articulation
@@ -129,9 +122,9 @@ class TestStaticRaycastSceneCfg(InteractiveSceneCfg):
     ray_caster = SkinRayCasterCfg(
         prim_path="{ENV_REGEX_NS}/Cone",
         update_period=0.02,
-        pattern_cfg=CirclePatternCfg(radius=0.1, num_rays=10),
+        pattern_cfg=patterns.GridPatternCfg(resolution=0.1, size=(2.0, 2.0)),
         attach_yaw_only=False,
         debug_vis=True,
         max_distance=5.0,
-        mesh_prim_paths=["/World/defaultGroundPlane"],
+        mesh_prim_paths=["{ENV_REGEX_NS}/Block"],
     )

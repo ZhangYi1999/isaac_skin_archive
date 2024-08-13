@@ -331,6 +331,7 @@ class SkinRayCaster(SensorBase):
         pos_w += self.drift[env_ids]
         ray_starts_w = quat_apply(quat_w.repeat(1, self.num_rays), self.ray_starts[env_ids])
         ray_starts_w += pos_w.unsqueeze(1)
+
         # self.ray_visualizer.visualize(ray_starts_w.view(-1, 3))
         self.ray_visualizer.visualize(self._data.ray_hits_w.view(-1, 3))
 

@@ -2,7 +2,7 @@
 <!DOCTYPE scfg>
 <SkinConfig numberOfCells="14" numberOfPatchDriverSettings="1" numberOfPatchExtrinsics="1">
     <patchDriverSettings patchId="10" prefix="/tomm/hand"/>
-    <patchExtrinsics patchId="10" baseFrame="tomm/hand_link_left" dhFrame="" jointId="0">
+    <patchExtrinsics patchId="10" baseFrame="tomm/l_hand_base_link" dhFrame="" jointId="0">
         <tf_rootCell_base>
             <pos>
                 <matrix rows="3" cols="1">

@@ -343,7 +343,7 @@ class Skin(SensorBase):
 
             Skin.transformed_meshes[mesh_path] = new_mesh
             mesh_ids.append(new_mesh.id)
-            print(new_mesh.points)
+            # print(new_mesh.points)
 
         ray_hits_w_output, ray_distance_output, ray_normal_output, ray_face_id_output = raycast_mesh(
             ray_starts_w,

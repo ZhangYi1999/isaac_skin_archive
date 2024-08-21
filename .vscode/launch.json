@@ -21,6 +21,7 @@
             "request": "launch",
             "program": "${file}",
             "console": "integratedTerminal",
+            "args" : ["--num_envs", "1"],
             "envFile": "${workspaceFolder}/.vscode/.python.env",
         },
         {

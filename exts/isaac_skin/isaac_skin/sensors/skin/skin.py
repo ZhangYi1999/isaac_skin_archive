@@ -9,11 +9,14 @@ from typing import TYPE_CHECKING, ClassVar
 import carb
 import omni.physics.tensors.impl.api as physx
 import warp as wp
+
 from omni.isaac.core.prims import XFormPrimView
+from omni.isaac.core.utils.stage import get_current_stage
+import omni.isaac.core.utils.prims as prim_utils
 from omni.isaac.core.utils.transformations import pose_from_tf_matrix, tf_matrices_from_poses
 
-from pxr import UsdGeom, UsdPhysics, PhysxSchema
-
+from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
+from omni.isaac.cloner import Cloner
 import omni.isaac.lab.sim as sim_utils
 import omni.isaac.lab.utils.string as string_utils
 from omni.isaac.lab.markers import VisualizationMarkers
@@ -53,58 +56,112 @@ class Skin(SensorBase):
         self.ray_directions_list = []
         self.cell_rotation_matrix = []
 
+        regex_prim_path = self.cfg.prim_path.format(ENV_REGEX_NS="/World/envs/env_.*")
+
+        root_path, asset_path = regex_prim_path.rsplit("/", 1)
+        is_regex_expression = re.match(r"^[a-zA-Z0-9/_]+$", root_path) is None
+
+        # resolve matching prims for source prim path expression
+        if is_regex_expression and root_path != "":
+            source_prim_paths = sim_utils.find_matching_prim_paths(root_path)
+            # if no matching prims are found, raise an error
+            if len(source_prim_paths) == 0:
+                raise RuntimeError(
+                    f"Unable to find source prim path: '{root_path}'. Please create the prim before spawning."
+                )
+        else:
+            source_prim_paths = [root_path]
+
+        prim_paths = [f"{source_prim_path}/{asset_path}" for source_prim_path in source_prim_paths]
+
+        prototype_path = prim_paths[0]
+
+        if not prim_utils.is_prim_path_valid(prototype_path):
+            prim_utils.create_prim(
+                prototype_path,
+                prim_type="Xform",
+                translation=[0, 0, 0],
+                orientation=[1, 0, 0, 0],
+            )
+        else:
+            raise ValueError(f"A prim already exists at path: '{prototype_path}'.")
+
+        if len(prim_paths) > 1:
+            cloner = Cloner()
+            # clone the prim
+            cloner.clone(prim_paths[0], prim_paths[1:], replicate_physics=False, copy_from_source=True)
+
         # read_config_file
-        base_prim_path, root_pos, root_quat, cells = load_skin_xml(self.cfg.config_file_path)
+        base_link_prim_path, root_pos, root_quat, cells = load_skin_xml(self.cfg.config_file_path)
 
-        base_link_name = base_prim_path.split("/")[-1]
+        base_link_name = base_link_prim_path.split("/")[-1]
 
-        self.attached_mesh_prim_path = (self.cfg.attached_robot_path + "/" + base_link_name).format(
-            ENV_REGEX_NS="/World/envs/env_.*"
+        self.attached_mesh_prim_path = (
+            self.cfg.attached_robot_path.format(ENV_REGEX_NS="/World/envs/env_.*") + "/" + base_link_name
         )
-
-        cell_path = self.cfg.attached_robot_path + "/" + base_link_name + "/cell"
-
-        cell_path = cell_path.format(ENV_REGEX_NS="/World/envs/env_.*")
 
         root_tf = tf_matrices_from_poses(root_pos, root_quat.reshape(1, -1))
 
-        # spawn the asset
-        for cell in cells:
-            cell_id = cell["id"]
+        for prim_path in prim_paths:
+            cell_base_path = prim_path + "/cell"
+            robot_path, _ = prim_path.rsplit("/", 1)
+            attached_link_path = robot_path + "/" + base_link_name
+            # spawn the asset
+            for cell in cells:
+                cell_id = cell["id"]
 
-            cell_tf = tf_matrices_from_poses(cell["pos"], cell["quat"].reshape(1, -1))
+                cell_path = cell_base_path + f"_{cell_id}"
 
-            cell_real_tf = root_tf @ cell_tf
+                cell_tf = tf_matrices_from_poses(cell["pos"], cell["quat"].reshape(1, -1))
 
-            cell_translation = cell_real_tf[0, 0:3, 3].cpu().numpy()
+                cell_real_tf = root_tf @ cell_tf
 
-            self.ray_starts_list.append(cell_translation.tolist())
+                cell_translation = cell_real_tf[0, 0:3, 3].cpu().numpy()
 
-            t = tuple(cell_translation)
+                self.ray_starts_list.append(cell_translation.tolist())
 
-            cell_rotation_matrix = cell_real_tf[0, 0:3, 0:3]
+                t = tuple(cell_translation)
 
-            self.ray_directions_list.append(
-                (cell_rotation_matrix @ torch.tensor([0, 0, 1], dtype=cell_rotation_matrix.dtype, device="cuda:0"))
-                .cpu()
-                .numpy()
-                .tolist()
-            )
+                cell_rotation_matrix = cell_real_tf[0, 0:3, 0:3]
 
-            q = tuple(quat_from_matrix(cell_rotation_matrix).cpu().numpy())
+                self.ray_directions_list.append(
+                    (cell_rotation_matrix @ torch.tensor([0, 0, 1], dtype=cell_rotation_matrix.dtype, device="cuda:0"))
+                    .cpu()
+                    .numpy()
+                    .tolist()
+                )
 
-            sim_utils.spawn_cylinder(
-                prim_path=cell_path + f"_{cell_id}",
-                cfg=sim_utils.CylinderCfg(
-                    radius=0.01,
-                    height=0.001,
-                    collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
-                    physics_material=sim_utils.RigidBodyMaterialCfg(),
-                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.1, 1.0, 0.1)),
-                ),
-                translation=t,
-                orientation=q,
-            )
+                q = tuple(quat_from_matrix(cell_rotation_matrix).cpu().numpy())
+
+                sim_utils.spawn_cylinder(
+                    prim_path=cell_path,
+                    cfg=sim_utils.CylinderCfg(
+                        radius=0.01,
+                        height=0.001,
+                        rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=False),
+                        mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
+                        collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
+                        physics_material=sim_utils.RigidBodyMaterialCfg(),
+                        visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.1, 1.0, 0.1)),
+                    ),
+                    translation=(0, 0, 0),
+                    orientation=(1, 0, 0, 0),
+                )
+
+                # add joint
+                articulatedJointName = cell_path + "/fixedJoint"
+                component = UsdPhysics.FixedJoint.Define(get_current_stage(), articulatedJointName)
+
+                component.CreateBody0Rel().SetTargets([Sdf.Path(attached_link_path)])
+                component.CreateLocalPos0Attr().Set(Gf.Vec3f(float(t[0]), float(t[1]), float(t[2])))
+                component.CreateLocalRot0Attr().Set(Gf.Quatf(float(q[0]), float(q[1]), float(q[2]), float(q[3])))
+
+                component.CreateBody1Rel().SetTargets([Sdf.Path(cell_path)])
+                component.CreateLocalPos1Attr().Set(Gf.Vec3f(0.0, 0.0, 0.0))
+                component.CreateLocalRot1Attr().Set(Gf.Quatf(1.0))
+
+                # component.CreateBreakForceAttr().Set(sys.float_info.max)
+                # component.CreateBreakTorqueAttr().Set(sys.float_info.max)
 
     """
     Properties

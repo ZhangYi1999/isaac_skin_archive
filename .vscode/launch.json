@@ -19,6 +19,7 @@
             "name": "Python: Current File",
             "type": "debugpy",
             "request": "launch",
+            "args" : ["--num_envs", "1024"],
             "program": "${file}",
             "console": "integratedTerminal",
             "envFile": "${workspaceFolder}/.vscode/.python.env",

@@ -50,50 +50,50 @@ class TestSkinSceneCfg(InteractiveSceneCfg):
     )  # type: ignore
 
     # create a skin sensor
-    # lower_left_skin = SkinCfg(
-    #     prim_path="{ENV_REGEX_NS}/Robot/skin_lower_left",
-    #     attached_robot_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/usd/skin/left_arm/lower_left.xml",
-    #     target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
-    #     max_distance=0.1,
-    #     debug_vis=False,
-    # )
+    lower_left_skin = SkinCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/skin_lower_left",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/left_arm/lower_left.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=False,
+    )
 
-    # upper_left_skin = SkinCfg(
-    #     prim_path="{ENV_REGEX_NS}/Robot/skin_upper_left",
-    #     attached_robot_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/usd/skin/left_arm/upper_left.xml",
-    #     target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
-    #     max_distance=0.1,
-    #     debug_vis=False,
-    # )
+    upper_left_skin = SkinCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/skin_upper_left",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/left_arm/upper_left.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=False,
+    )
 
-    # hand_left_skin = SkinCfg(
-    #     prim_path="{ENV_REGEX_NS}/Robot/skin_hand_left",
-    #     attached_robot_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/usd/skin/left_block/left_block.xml",
-    #     target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
-    #     max_distance=0.1,
-    #     debug_vis=False,
-    # )
+    hand_left_skin = SkinCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/skin_hand_left",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/left_block/left_block.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=False,
+    )
 
-    # lower_right_skin = SkinCfg(
-    #     prim_path="{ENV_REGEX_NS}/Robot/skin_lower_right",
-    #     attached_robot_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/usd/skin/right_arm/lower_right.xml",
-    #     target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
-    #     max_distance=0.1,
-    #     debug_vis=False,
-    # )
+    lower_right_skin = SkinCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/skin_lower_right",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/right_arm/lower_right.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=False,
+    )
 
-    # upper_right_skin = SkinCfg(
-    #     prim_path="{ENV_REGEX_NS}/Robot/skin_upper_right",
-    #     attached_robot_path="{ENV_REGEX_NS}/Robot",
-    #     config_file_path="./resources/usd/skin/right_arm/upper_right.xml",
-    #     target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
-    #     max_distance=0.1,
-    #     debug_vis=False,
-    # )
+    upper_right_skin = SkinCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/skin_upper_right",
+        attached_robot_path="{ENV_REGEX_NS}/Robot",
+        config_file_path="./resources/usd/skin/right_arm/upper_right.xml",
+        target_mesh_prim_paths=["{ENV_REGEX_NS}/Block/geometry/mesh"],
+        max_distance=0.1,
+        debug_vis=False,
+    )
 
     hand_right_skin = SkinCfg(
         prim_path="{ENV_REGEX_NS}/Robot/skin_hand_right",

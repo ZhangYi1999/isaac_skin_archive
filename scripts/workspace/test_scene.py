@@ -128,3 +128,111 @@ class TestStaticRaycastSceneCfg(InteractiveSceneCfg):
         max_distance=5.0,
         mesh_prim_paths=["{ENV_REGEX_NS}/Block"],
     )
+
+
+@configclass
+class TestContactPointsSceneCfg(InteractiveSceneCfg):
+    # lights
+    dome_light = AssetBaseCfg(
+        prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+    )
+
+    # ground plane
+    ground = AssetBaseCfg(
+        prim_path="/World/defaultGroundPlane",
+        spawn=sim_utils.GroundPlaneCfg(),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -1.05)),
+    )
+
+    # cell as rigid body
+
+    cell_1 = RigidObjectCfg(
+        prim_path="/World/Sensors/cell_1",
+        spawn=sim_utils.MeshCylinderCfg(
+            radius=0.3,
+            height=0.1,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
+            collision_props=sim_utils.CollisionPropertiesCfg(),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
+            activate_contact_sensors=True,
+        ),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=(0, 0, 0.3)),
+    )
+
+    cell_2 = RigidObjectCfg(
+        prim_path="/World/Sensors/cell_2",
+        spawn=sim_utils.MeshCylinderCfg(
+            radius=0.3,
+            height=0.1,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
+            collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
+            activate_contact_sensors=True,
+        ),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=(0.7, 0, 0.3)),
+    )
+
+    cell_3 = RigidObjectCfg(
+        prim_path="/World/Sensors/cell_3",
+        spawn=sim_utils.MeshCylinderCfg(
+            radius=0.3,
+            height=0.1,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
+            collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
+            activate_contact_sensors=True,
+        ),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=(0, 0.7, 0.3)),
+    )
+
+    cell_4 = RigidObjectCfg(
+        prim_path="/World/Sensors/cell_4",
+        spawn=sim_utils.MeshCylinderCfg(
+            radius=0.3,
+            height=0.1,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
+            collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
+            activate_contact_sensors=True,
+        ),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=(0.7, 0.7, 0.3)),
+    )
+
+    # target_object = RigidObjectCfg(
+    #     prim_path="/World/object",
+    #     spawn=sim_utils.MeshCuboidCfg(
+    #         size=(0.8, 0.8, 0.3),
+    #         rigid_props=sim_utils.RigidBodyPropertiesCfg(rigid_body_enabled=True),
+    #         mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
+    #         collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
+    #         visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.4, 0.5)),
+    #         activate_contact_sensors=True,
+    #     ),
+    #     init_state=RigidObjectCfg.InitialStateCfg(pos=(0.35, 0.35, 0.6)),
+    # )
+
+    target_object = RigidObjectCfg(
+        prim_path="/World/object",
+        spawn=sim_utils.MeshConeCfg(
+            radius=0.5,
+            height=0.3,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(rigid_body_enabled=True),
+            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
+            collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.4, 0.5)),
+            activate_contact_sensors=True,
+        ),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=(0.35, 0.35, 0.6)),
+    )
+
+    contact_forces = ContactSensorCfg(
+        prim_path="/World/Sensors/cell_.*",
+        update_period=0.0,
+        history_length=6,
+        debug_vis=False,
+        filter_prim_paths_expr=["/World/object"],
+    )

@@ -31,3 +31,13 @@ If everything executes correctly, it should create a file .python.env in the .vs
 ./_isaac_lab/isaaclab.sh -p -m pip install -e ./exts/isaac_skin
 ./_isaac_lab/isaaclab.sh -p -m pip install -e ./exts/isaac_skin_assets
 ./_isaac_lab/isaaclab.sh -p -m pip install -e ./exts/isaac_skin_task
+
+
+### TOMM Hand config
+
+    hand_link_left:
+      parent: l_ee_link
+      pose: [0.075, -0.0247, 0.0247, -0.92389, 0, 0, 0.38268]
+    hand_link_right:
+      parent: r_ee_link
+      pose: [0.103, 0.0247, 0.0247, 0.92389, 0, 0, 0.38268]

@@ -33,6 +33,12 @@ from test_scene import TestContactPointsSceneCfg as MySceneCfg
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
 
 
+import matplotlib.pyplot as plt
+
+
+record_data = {"t": [], "force_01": []}
+
+
 def create_joints(scene):
 
     cell_paths = sim_utils.find_matching_prim_paths("/World/Sensors/cell_.*")
@@ -53,13 +59,17 @@ def create_joints(scene):
 def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
     sim_dt = sim.get_physics_dt()
     count = 0
-    while simulation_app.is_running():
+    while simulation_app.is_running() and sim.current_time < 0.6:
 
-        data_dict = scene["contact_forces"].data.all_forces_data
+        data_dict = scene["contact_forces"].data.all_forces_data.copy()
 
-        for key in data_dict:
-            value = data_dict[key]
-            print(f"{key} ({value.shape}):\n{value.tolist()}\n")
+        record_data["t"].append(sim.current_time)
+
+        record_data["force_01"].append(data_dict["force_buffer"].tolist()[0][0])
+
+        # for key in data_dict:
+        #     value = data_dict[key]
+        #     print(f"{key} ({value.shape}):\n{value.tolist()}\n")
 
         # perform step
         sim.step()
@@ -92,8 +102,16 @@ def main():
     run_simulator(sim, scene)  # type: ignore
 
 
+def draw_plot():
+    plt.figure()
+    plt.plot(record_data["t"], record_data["force_01"], "o")
+    plt.savefig("./doc/force.png")
+
+
 if __name__ == "__main__":
     # run the main function
     main()
+    # draw plot
+    draw_plot()
     # close sim app
     simulation_app.close()

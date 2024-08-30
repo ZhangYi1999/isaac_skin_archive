@@ -153,11 +153,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
-            collision_props=sim_utils.CollisionPropertiesCfg(),
+            collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(0, 0, 0.3)),
     )
@@ -167,11 +164,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(0.7, 0.0, 0.3)),
     )
@@ -181,11 +175,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(1.4, 0.0, 0.3)),
     )
@@ -195,11 +186,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(0.0, 0.7, 0.3)),
     )
@@ -209,11 +197,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(0.7, 0.7, 0.3)),
     )
@@ -223,11 +208,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(1.4, 0.7, 0.3)),
     )
@@ -237,11 +219,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(0.0, 1.4, 0.3)),
     )
@@ -251,11 +230,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(0.7, 1.4, 0.3)),
     )
@@ -265,11 +241,8 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.MeshCylinderCfg(
             radius=0.3,
             height=0.1,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5)),
-            activate_contact_sensors=True,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(1.4, 1.4, 0.3)),
     )
@@ -302,7 +275,7 @@ class TestContactPointsSceneCfg(InteractiveSceneCfg):
     # )
 
     contact_forces = ContactSensorCfg(
-        prim_path="/World/Sensors/cell_.*",
+        prim_path="/World/Sensors/cell.*",
         update_period=0.0,
         history_length=6,
         debug_vis=True,

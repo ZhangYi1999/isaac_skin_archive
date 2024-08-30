@@ -10,7 +10,9 @@ import carb
 import omni.physics.tensors.impl.api as physx
 import warp as wp
 
-from omni.isaac.core.prims import XFormPrimView
+import omni
+
+from omni.isaac.core.prims import XFormPrimView, GeometryPrimView, RigidContactView
 from omni.isaac.core.utils.stage import get_current_stage
 import omni.isaac.core.utils.prims as prim_utils
 from omni.isaac.core.utils.transformations import pose_from_tf_matrix, tf_matrices_from_poses
@@ -56,9 +58,15 @@ class Skin(SensorBase):
         self.ray_directions_list = []
         self.cell_rotation_matrix = []
 
-        regex_prim_path = self.cfg.prim_path.format(ENV_REGEX_NS="/World/envs/env_.*")
+        sim = sim_utils.SimulationContext.instance()
+        self._sim_physics_dt = sim.get_physics_dt()
 
-        root_path, asset_path = regex_prim_path.rsplit("/", 1)
+        # create skin for env 0
+        env_zero_prim_path = self.get_all_env_prim_path(self.cfg.prim_path)[0]
+        self.cfg.spawn.func(env_zero_prim_path, self.cfg.spawn)
+
+    def get_all_env_prim_path(self, regex_path):
+        root_path, asset_path = regex_path.rsplit("/", 1)
         is_regex_expression = re.match(r"^[a-zA-Z0-9/_]+$", root_path) is None
 
         # resolve matching prims for source prim path expression
@@ -72,96 +80,7 @@ class Skin(SensorBase):
         else:
             source_prim_paths = [root_path]
 
-        prim_paths = [f"{source_prim_path}/{asset_path}" for source_prim_path in source_prim_paths]
-
-        prototype_path = prim_paths[0]
-
-        if not prim_utils.is_prim_path_valid(prototype_path):
-            prim_utils.create_prim(
-                prototype_path,
-                prim_type="Xform",
-                translation=[0, 0, 0],
-                orientation=[1, 0, 0, 0],
-            )
-        else:
-            raise ValueError(f"A prim already exists at path: '{prototype_path}'.")
-
-        if len(prim_paths) > 1:
-            cloner = Cloner()
-            # clone the prim
-            cloner.clone(prim_paths[0], prim_paths[1:], replicate_physics=False, copy_from_source=True)
-
-        # read_config_file
-        base_link_prim_path, root_pos, root_quat, cells = load_skin_xml(self.cfg.config_file_path)
-
-        base_link_name = base_link_prim_path.split("/")[-1]
-
-        self.attached_mesh_prim_path = (
-            self.cfg.attached_robot_path.format(ENV_REGEX_NS="/World/envs/env_.*") + "/" + base_link_name
-        )
-
-        root_tf = tf_matrices_from_poses(root_pos, root_quat.reshape(1, -1))
-
-        for prim_path in prim_paths:
-            cell_base_path = prim_path + "/cell"
-            robot_path, _ = prim_path.rsplit("/", 1)
-            attached_link_path = robot_path + "/" + base_link_name
-            # spawn the asset
-            for cell in cells:
-                cell_id = cell["id"]
-
-                cell_path = cell_base_path + f"_{cell_id}"
-
-                cell_tf = tf_matrices_from_poses(cell["pos"], cell["quat"].reshape(1, -1))
-
-                cell_real_tf = root_tf @ cell_tf
-
-                cell_translation = cell_real_tf[0, 0:3, 3].cpu().numpy()
-
-                self.ray_starts_list.append(cell_translation.tolist())
-
-                t = tuple(cell_translation)
-
-                cell_rotation_matrix = cell_real_tf[0, 0:3, 0:3]
-
-                self.ray_directions_list.append(
-                    (cell_rotation_matrix @ torch.tensor([0, 0, 1], dtype=cell_rotation_matrix.dtype, device="cuda:0"))
-                    .cpu()
-                    .numpy()
-                    .tolist()
-                )
-
-                q = tuple(quat_from_matrix(cell_rotation_matrix).cpu().numpy())
-
-                sim_utils.spawn_cylinder(
-                    prim_path=cell_path,
-                    cfg=sim_utils.CylinderCfg(
-                        radius=0.01,
-                        height=0.001,
-                        rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=False),
-                        mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
-                        collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
-                        physics_material=sim_utils.RigidBodyMaterialCfg(),
-                        visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.1, 1.0, 0.1)),
-                    ),
-                    translation=(0, 0, 0),
-                    orientation=(1, 0, 0, 0),
-                )
-
-                # add joint
-                articulatedJointName = cell_path + "/fixedJoint"
-                component = UsdPhysics.FixedJoint.Define(get_current_stage(), articulatedJointName)
-
-                component.CreateBody0Rel().SetTargets([Sdf.Path(attached_link_path)])
-                component.CreateLocalPos0Attr().Set(Gf.Vec3f(float(t[0]), float(t[1]), float(t[2])))
-                component.CreateLocalRot0Attr().Set(Gf.Quatf(float(q[0]), float(q[1]), float(q[2]), float(q[3])))
-
-                component.CreateBody1Rel().SetTargets([Sdf.Path(cell_path)])
-                component.CreateLocalPos1Attr().Set(Gf.Vec3f(0.0, 0.0, 0.0))
-                component.CreateLocalRot1Attr().Set(Gf.Quatf(1.0))
-
-                # component.CreateBreakForceAttr().Set(sys.float_info.max)
-                # component.CreateBreakTorqueAttr().Set(sys.float_info.max)
+        return [f"{source_prim_path}/{asset_path}" for source_prim_path in source_prim_paths]
 
     """
     Properties
@@ -189,71 +108,84 @@ class Skin(SensorBase):
 
     def _initialize_impl(self):
         super()._initialize_impl()
-
         # create simulation view
         self._physics_sim_view = physx.create_simulation_view(self._backend)
         self._physics_sim_view.set_subspace_roots("/")
-        # check if the prim at path is an articulated or rigid prim
-        # we do this since for physics-based view classes we can access their data directly
-        # otherwise we need to use the xform view class which is slower
-        found_supported_prim_class = False
-        prim = sim_utils.find_first_matching_prim(self.attached_mesh_prim_path)
-        if prim is None:
-            raise RuntimeError(f"Failed to find a prim at path expression: {self.attached_mesh_prim_path}")
-        # create view based on the type of prim
-        if prim.HasAPI(UsdPhysics.ArticulationRootAPI):
-            self._view = self._physics_sim_view.create_articulation_view(
-                self.attached_mesh_prim_path.replace(".*", "*")
-            )
-            found_supported_prim_class = True
-        elif prim.HasAPI(UsdPhysics.RigidBodyAPI):
-            self._view = self._physics_sim_view.create_rigid_body_view(self.attached_mesh_prim_path.replace(".*", "*"))
-            found_supported_prim_class = True
-        else:
-            self._view = XFormPrimView(self.attached_mesh_prim_path, reset_xform_properties=False)
-            found_supported_prim_class = True
-            carb.log_warn(f"The prim at path {prim.GetPath().pathString} is not a physics prim! Using XFormPrimView.")
-        # check if prim view class is found
-        if not found_supported_prim_class:
-            raise RuntimeError(
-                f"Failed to find a valid prim view class for the prim paths: {self.attached_mesh_prim_path}"
-            )
+
+        all_prim_paths = self.get_all_env_prim_path(self.cfg.prim_path)
+
+        regex_mesh_paths = []
+
+        for template_mesh_path in self.cfg.mesh_prim_paths:
+            regex_mesh_paths.append(template_mesh_path.format(ENV_REGEX_NS="/World/envs/env.*"))
+
+        all_mesh_paths = self.get_all_env_prim_path(regex_mesh_paths[0])
+
+        self._view = XFormPrimView(all_prim_paths, reset_xform_properties=False)
+
+        for mesh_path in all_mesh_paths:
+            mesh_prim = prim_utils.get_prim_at_path(mesh_path)
+            if mesh_prim.HasAPI(PhysxSchema.PhysxContactReportAPI):
+                cr_api = PhysxSchema.PhysxContactReportAPI(mesh_prim)
+            else:
+                cr_api = PhysxSchema.PhysxContactReportAPI.Apply(mesh_prim)
+
+            cr_api.CreateThresholdAttr().Set(0)
+
+        # TODO: there is a bug when applying filter
+        # [Warning] [omni.physx.tensors.plugin] GPU contact info for collider '/World/envs/env_0/Robot/l_upper_arm_link/skin/geometry/cell_150' is not supported
+        # [Warning] [omni.physx.tensors.plugin] GPU contact filter for collider '/World/envs/env_0/Block' is not supported
+
+        # self._cell_contact_view = self._physics_sim_view.create_rigid_contact_view(
+        #     [prim_path + "/geometry/cell*" for prim_path in all_prim_paths],
+        #     filter_patterns=[[mesh_path.replace(".*", "*")] for mesh_path in all_mesh_paths],
+        #     max_contact_data_count=4,
+        # )
+
+        # create a rigid prim view for all mesh cells
+        # self._cell_contact_view = self._physics_sim_view.create_rigid_contact_view(
+        #     [prim_path + "/geometry/cell*" for prim_path in all_prim_paths]
+        # )
+
+        self._num_cells = len(sim_utils.find_matching_prim_paths(all_prim_paths[0] + "/geometry/cell.*"))
+
+        # self._cell_geom_view = GeometryPrimView(
+        #     prim_paths_expr=all_prim_paths[0] + "/geometry/cell.*",
+        #     name="test",
+        #     collisions=[True] * self._num_cells,
+        #     contact_filter_prim_paths_expr=["/World/env/env_0/Block"],
+        #     track_contact_forces=True,
+        #     prepare_contact_sensors=True,
+        #     disable_stablization=False,
+        #     max_contact_count=100,
+        # )
+
+        # self._cell_geom_view._contact_view.initialize()
+
+        # self._cell_contact_view = RigidContactView(
+        #     prim_paths_expr=all_prim_paths[0] + "/geometry/cell.*",
+        #     filter_paths_expr=["/World/env/env_0/Block"],
+        #     name="_contact",
+        #     prepare_contact_sensors=True,
+        #     disable_stablization=False,
+        #     max_contact_count=4,
+        # )
+
+        # self._cell_contact_view.initialize()
 
         # load the meshes by parsing the stage
-        self._initialize_warp_meshes()
+        # self._initialize_warp_meshes()
         # initialize the ray start and directions
-        self._initialize_rays_impl()
-
-    def _initialize_rays_impl(self):
-
-        self.ray_starts = torch.tensor(self.ray_starts_list, device=self._device)
-        self.ray_directions = torch.tensor(self.ray_directions_list, device=self._device)
-        # compute ray stars and directions
-        self.num_rays = len(self.ray_directions)
-        # repeat the rays for each sensor
-        self.ray_starts = self.ray_starts.repeat(self._view.count, 1, 1)
-        self.ray_directions = self.ray_directions.repeat(self._view.count, 1, 1)
-        # prepare drift
-        self.drift = torch.zeros(self._view.count, 3, device=self.device)
-        # fill the data buffer
-        self._data.pos_w = torch.zeros(self._view.count, 3, device=self._device)
-        self._data.quat_w = torch.zeros(self._view.count, 4, device=self._device)
-        self._data.ray_hits_w = torch.zeros(self._view.count, self.num_rays, 3, device=self._device)
-        self._data.proximity = torch.zeros(self.num_rays, 1, device=self._device)
-        self._data.net_forces_w = torch.zeros(self.num_rays, 3, device=self._device)
+        # self._initialize_rays_impl()
 
     def _initialize_warp_meshes(self):
-        # check number of mesh prims provided
-
-        if len(self.cfg.target_mesh_prim_paths) != 1:
+        if len(self.cfg.mesh_prim_paths) != 1:
             raise NotImplementedError(
-                f"SkinRayCaster currently only supports one mesh prim in each environment. Received: {len(self.cfg.target_mesh_prim_paths)}"
+                f"SkinRayCaster currently only supports one mesh prim in each environment. Received: {len(self.cfg.mesh_prim_paths)}"
             )
 
-        mesh_regex = self.cfg.target_mesh_prim_paths[0].format(ENV_REGEX_NS="/World/envs/env_.*")
-        self.cfg.target_mesh_prim_paths[0] = self.cfg.target_mesh_prim_paths[0].format(
-            ENV_REGEX_NS="/World/envs/env_{ENV_ID}"
-        )
+        mesh_regex = self.cfg.mesh_prim_paths[0].format(ENV_REGEX_NS="/World/envs/env_.*")
+        self.cfg.mesh_prim_paths[0] = self.cfg.mesh_prim_paths[0].format(ENV_REGEX_NS="/World/envs/env_{ENV_ID}")
 
         self._meshview = XFormPrimView(mesh_regex, reset_xform_properties=False)
 
@@ -301,101 +233,45 @@ class Skin(SensorBase):
         if all([mesh_prim_path not in Skin.meshes for mesh_prim_path in meshes]):
             raise RuntimeError(f"No meshes found for ray-casting! Please check the mesh prim paths: {mesh_regex}")
 
+    def _initialize_rays_impl(self):
+        # compute ray stars and directions
+        self.ray_starts, self.ray_directions = self.cfg.pattern_cfg.func(self.cfg.pattern_cfg, self._device)
+        self.num_rays = len(self.ray_directions)
+        # apply offset transformation to the rays
+        offset_pos = torch.tensor(list(self.cfg.offset.pos), device=self._device)
+        offset_quat = torch.tensor(list(self.cfg.offset.rot), device=self._device)
+        self.ray_directions = quat_apply(offset_quat.repeat(len(self.ray_directions), 1), self.ray_directions)
+        self.ray_starts += offset_pos
+        # repeat the rays for each sensor
+        self.ray_starts = self.ray_starts.repeat(self._view.count, 1, 1)
+        self.ray_directions = self.ray_directions.repeat(self._view.count, 1, 1)
+        # prepare drift
+        self.drift = torch.zeros(self._view.count, 3, device=self.device)
+        # fill the data buffer
+        self._data.pos_w = torch.zeros(self._view.count, 3, device=self._device)
+        self._data.quat_w = torch.zeros(self._view.count, 4, device=self._device)
+        self._data.ray_hits_w = torch.zeros(self._view.count, self.num_rays, 3, device=self._device)
+
     def _update_buffers_impl(self, env_ids: Sequence[int]):
         """Fills the buffers of the sensor data."""
-        # obtain the poses of the sensors
-        if isinstance(self._view, XFormPrimView):
-            pos_w, quat_w = self._view.get_world_poses(env_ids)
-        elif isinstance(self._view, physx.ArticulationView):
-            pos_w, quat_w = self._view.get_root_transforms()[env_ids].split([3, 4], dim=-1)
-            quat_w = convert_quat(quat_w, to="wxyz")
-        elif isinstance(self._view, physx.RigidBodyView):
-            pos_w, quat_w = self._view.get_transforms()[env_ids].split([3, 4], dim=-1)
-            quat_w = convert_quat(quat_w, to="wxyz")
-        else:
-            raise RuntimeError(f"Unsupported view type: {type(self._view)}")
-        # note: we clone here because we are read-only operations
-        pos_w = pos_w.clone()
-        quat_w = quat_w.clone()
-        # apply drift
-        pos_w += self.drift[env_ids]
-        # store the poses
-        self._data.pos_w[env_ids] = pos_w
-        self._data.quat_w[env_ids] = quat_w
 
-        # ray cast based on the sensor poses
+        # if not hasattr(self, "_cell_contact_view"):
 
-        # full orientation is considered
-        ray_starts_w = quat_apply(quat_w.repeat(1, self.num_rays), self.ray_starts[env_ids])
-        ray_starts_w += pos_w.unsqueeze(1)
-        ray_directions_w = quat_apply(quat_w.repeat(1, self.num_rays), self.ray_directions[env_ids])
-        # ray cast and store the hits
-        # TODO: Make this work for multiple meshes?
+        #     all_prim_paths = self.get_all_env_prim_path(self.cfg.prim_path)
 
-        mesh_ids = []
+        # net_force = self._cell_contact_view.get_net_contact_forces(dt=self._sim_physics_dt)
+        # self._data.net_forces_w = net_force
 
-        for env_id in env_ids:
-            mesh_path = self.cfg.target_mesh_prim_paths[0].format(ENV_ID=env_id)
-            mesh = Skin.meshes[mesh_path]
-
-            x_form = self._meshview.get_world_poses([env_id.item()])
-            new_mesh = transform_mesh(mesh, x_form)
-
-            Skin.transformed_meshes[mesh_path] = new_mesh
-            mesh_ids.append(new_mesh.id)
-            # print(new_mesh.points)
-
-        ray_hits_w_output, ray_distance_output, ray_normal_output, ray_face_id_output = raycast_mesh(
-            ray_starts_w,
-            ray_directions_w,
-            max_dist=self.cfg.max_distance,
-            mesh_ids=mesh_ids,  # SkinRayCaster.meshes[self.cfg.mesh_prim_paths[0]],
-            mesh_device="cuda:0",
-            return_distance=True,
-            return_normal=True,
-            return_face_id=True,
-        )
-        self._data.ray_hits_w[env_ids] = ray_hits_w_output
+        pass
 
     def _set_debug_vis_impl(self, debug_vis: bool):
         # set visibility of markers
         # note: parent only deals with callbacks. not their visibility
-        if debug_vis:
-            if not hasattr(self, "ray_visualizer"):
-                self.ray_visualizer = VisualizationMarkers(self.cfg.visualizer_cfg)
-            # set their visibility to true
-            self.ray_visualizer.set_visibility(True)
-        else:
-            if hasattr(self, "ray_visualizer"):
-                self.ray_visualizer.set_visibility(False)
+        pass
 
     def _debug_vis_callback(self, event):
         # show ray hit positions
-        env_ids = torch.tensor([0], device=self._device)
-        if isinstance(self._view, XFormPrimView):
-            pos_w, quat_w = self._view.get_world_poses(env_ids)
-        elif isinstance(self._view, physx.ArticulationView):
-            pos_w, quat_w = self._view.get_root_transforms()[env_ids].split([3, 4], dim=-1)
-            quat_w = convert_quat(quat_w, to="wxyz")
-        elif isinstance(self._view, physx.RigidBodyView):
-            pos_w, quat_w = self._view.get_transforms()[env_ids].split([3, 4], dim=-1)
-            quat_w = convert_quat(quat_w, to="wxyz")
-        else:
-            raise RuntimeError(f"Unsupported view type: {type(self._view)}")
-
-        # note: we clone here because we are read-only operations
-        pos_w = pos_w.clone()
-        quat_w = quat_w.clone()
-        pos_w += self.drift[env_ids]
-        ray_starts_w = quat_apply(
-            quat_w.repeat(1, self.num_rays),
-            self.ray_starts[env_ids] + self.ray_directions[env_ids] * self.cfg.max_distance,
-        )
-        ray_starts_w += pos_w.unsqueeze(1)
-        visualizer_pos = ray_starts_w.view(-1, 3)
-
-        self.ray_visualizer.visualize(visualizer_pos)
-        # self.ray_visualizer.visualize(self._data.ray_hits_w.view(-1, 3))
+        pass
 
     def _invalidate_initialize_callback(self, event):
         # call parent

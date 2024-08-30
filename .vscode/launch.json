@@ -19,11 +19,20 @@
             "name": "Python: Current File",
             "type": "debugpy",
             "request": "launch",
-            "args" : ["--num_envs", "1024"],
             "program": "${file}",
             "console": "integratedTerminal",
             "args" : ["--num_envs", "1"],
             "envFile": "${workspaceFolder}/.vscode/.python.env",
+        },
+        {
+            "name": "Skin Run",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/skin/skin_run.py",
+            "console": "integratedTerminal",
+            "args" : ["--num_envs", "2"],
+            "envFile": "${workspaceFolder}/.vscode/.python.env",
+            "justMyCode": false
         },
         {
             "name": "Python: Static Scene",

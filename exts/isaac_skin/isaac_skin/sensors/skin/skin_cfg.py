@@ -10,6 +10,7 @@ from omni.isaac.lab.sensors.ray_caster.patterns import PatternBaseCfg
 from .skin import Skin
 
 from isaac_skin.markers import RAY_CASTER_MARKER_CFG
+from isaac_skin.sim import MeshHexagonalPrismGroupCfg
 
 
 @configclass
@@ -26,12 +27,12 @@ class SkinCfg(SensorBaseCfg):
         """Quaternion rotation (w, x, y, z) w.r.t. the parent frame. Defaults to (1.0, 0.0, 0.0, 0.0)."""
 
     class_type: type = Skin
+    """Type of class, set as Skin."""
 
-    config_file_path: str = MISSING
+    max_distance: float = 1e6
+    """Maximum distance (in meters) from the sensor to ray cast to. Defaults to 1e6."""
 
-    attached_robot_path: str = MISSING
-
-    target_mesh_prim_paths: list[str] = MISSING
+    mesh_prim_paths: list[str] = MISSING
     """The list of mesh primitive paths to ray cast against.
 
     Note:
@@ -39,14 +40,10 @@ class SkinCfg(SensorBaseCfg):
         static meshes and dynamic meshes.
     """
 
-    max_distance: float = 1e6
-    """Maximum distance (in meters) from the sensor to ray cast to. Defaults to 1e6."""
+    history_length: int = 5
 
-    drift_range: tuple[float, float] = (0.0, 0.0)
-    """The range of drift (in meters) to add to the ray starting positions (xyz). Defaults to (0.0, 0.0).
-
-    For floating base robots, this is useful for simulating drift in the robot's pose estimation.
-    """
+    spawn: MeshHexagonalPrismGroupCfg | None = None
+    """Spawn configuration for the skin. Defaults to None."""
 
     visualizer_cfg: VisualizationMarkersCfg = RAY_CASTER_MARKER_CFG.replace(prim_path="/Visuals/RayCaster")
     """The configuration object for the visualization markers. Defaults to RAY_CASTER_MARKER_CFG.

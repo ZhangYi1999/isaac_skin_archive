@@ -76,25 +76,25 @@ def get_orientation_tuple_from_xml(orientation_matrix):
     return tuple(orientation_tensor.tolist())
 
 
-def load_skin_xml_tuple(config_file_path: str):
-    root = ET.parse(config_file_path)
+# def load_skin_xml_tuple(config_file_path: str):
+#     root = ET.parse(config_file_path)
 
-    # Get baseFrame of patchExtrinsics
-    # patch_extrinsics = root.find(".//patchExtrinsics")
-    # link_name = patch_extrinsics.get("baseFrame")
+#     # Get baseFrame of patchExtrinsics
+#     # patch_extrinsics = root.find(".//patchExtrinsics")
+#     # link_name = patch_extrinsics.get("baseFrame")
 
-    # Get tf_rootCell_base position and rotation as np.ndarray
-    tf_rootCell_base = root.find(".//tf_rootCell_base")
+#     # Get tf_rootCell_base position and rotation as np.ndarray
+#     tf_rootCell_base = root.find(".//tf_rootCell_base")
 
-    root_translation = get_tranlation_tuple_from_xml(tf_rootCell_base.find(".//pos/matrix"))
+#     root_translation = get_tranlation_tuple_from_xml(tf_rootCell_base.find(".//pos/matrix"))
 
-    root_orientation = get_orientation_tuple_from_xml(tf_rootCell_base.find(".//rot/matrix"))
+#     root_orientation = get_orientation_tuple_from_xml(tf_rootCell_base.find(".//rot/matrix"))
 
-    # Extract each cell's id, position, and rotation
-    cells = {"ids": [], "translations": [], "orientations": []}
-    for cell in root.findall(".//cell"):
-        cells["ids"].append(cell.get("id"))
-        cells["translations"].append(get_tranlation_tuple_from_xml(cell.find(".//pos/matrix")))
-        cells["orientations"].append(get_orientation_tuple_from_xml(cell.find(".//rot/matrix")))
+#     # Extract each cell's id, position, and rotation
+#     cells = {"ids": [], "translations": [], "orientations": []}
+#     for cell in root.findall(".//cell"):
+#         cells["ids"].append(cell.get("id"))
+#         cells["translations"].append(get_tranlation_tuple_from_xml(cell.find(".//pos/matrix")))
+#         cells["orientations"].append(get_orientation_tuple_from_xml(cell.find(".//rot/matrix")))
 
-    return root_translation, root_orientation, cells
+#     return root_translation, root_orientation, cells

@@ -95,7 +95,7 @@ def main():
     # ground_prim.GetAttribute("xformOp:translate").Set((0.0, 0.0, 0.0))
     sim.reset()
 
-    create_joints(scene)
+    # create_joints(scene)
     # Now we are ready!
     print("[INFO]: Setup complete...")
     # Run the simulator

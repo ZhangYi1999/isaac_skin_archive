@@ -1,5 +1,6 @@
 import warp as wp
 
+
 @wp.kernel
 def transform_mesh_kernel(
     transform: wp.transform,
@@ -9,7 +10,6 @@ def transform_mesh_kernel(
     tid = wp.tid()
 
     new_points[tid] = wp.transform_point(transform, points[tid])
-
 
 
 @wp.kernel
@@ -68,7 +68,9 @@ def raycast_mesh_kernel(
     current_id = int(tid / num_ray_per_mesh)
 
     # ray cast against the mesh and store the hit position
-    hit_success = wp.mesh_query_ray(mesh_ids[current_id], ray_starts[tid], ray_directions[tid], max_dist, t, u, v, sign, n, f)
+    hit_success = wp.mesh_query_ray(
+        mesh_ids[current_id], ray_starts[tid], ray_directions[tid], max_dist, t, u, v, sign, n, f
+    )
     # if the ray hit, store the hit data
     if hit_success:
         ray_hits[tid] = ray_starts[tid] + t * ray_directions[tid]
@@ -80,3 +82,32 @@ def raycast_mesh_kernel(
             ray_face_id[tid] = f
 
 
+@wp.kernel
+def find_minimum_distance_index(
+    contact_points: wp.array(dtype=wp.vec3),
+    cell_centroids: wp.array(dtype=wp.vec3),
+    grid: wp.uint64,
+    radius: wp.float32,
+    cell_index: wp.array(dtype=wp.int32),
+):
+    tid = wp.tid()
+
+    contact_point = contact_points[tid]
+
+    # Query neighbors within the given radius
+    neighbors = wp.hash_grid_query(grid, contact_point, radius)
+
+    dist = []
+
+    for index in neighbors:
+        cell_centroid = cell_centroids[index]
+
+        dist.append(wp.length(contact_point - cell_centroid))
+
+    dist_wp = wp.array(dist, dtype=wp.float32)
+
+    # Find the index of the minimum distance using wp.argmin
+    min_index = wp.argmin(dist_wp)
+
+    # Set the closest cell index
+    cell_index[tid] = neighbors[min_index]

@@ -147,36 +147,27 @@ class Skin(SensorBase):
         #     [prim_path + "/geometry/cell*" for prim_path in all_prim_paths]
         # )
 
-        self._num_cells = len(sim_utils.find_matching_prim_paths(all_prim_paths[0] + "/geometry/cell.*"))
+        # cell_paths_expr = self.cfg.prim_path.format(ENV_REGEX_NS="/World/envs/env.*") + "/geometry/cell.*"
 
-        # self._cell_geom_view = GeometryPrimView(
-        #     prim_paths_expr=all_prim_paths[0] + "/geometry/cell.*",
-        #     name="test",
-        #     collisions=[True] * self._num_cells,
-        #     contact_filter_prim_paths_expr=["/World/env/env_0/Block"],
-        #     track_contact_forces=True,
-        #     prepare_contact_sensors=True,
-        #     disable_stablization=False,
-        #     max_contact_count=100,
-        # )
+        # self._cell_view = GeometryPrimView(prim_paths_expr=cell_paths_expr, reset_xform_properties=False)
 
-        # self._cell_geom_view._contact_view.initialize()
+        # self._num_of_cell = len(self._cell_view.geoms)
 
-        # self._cell_contact_view = RigidContactView(
-        #     prim_paths_expr=all_prim_paths[0] + "/geometry/cell.*",
-        #     filter_paths_expr=["/World/env/env_0/Block"],
-        #     name="_contact",
-        #     prepare_contact_sensors=True,
-        #     disable_stablization=False,
-        #     max_contact_count=4,
-        # )
+        # # load the meshes by parsing the stage
+        # # self._initialize_warp_meshes()
+        # # initialize the ray start and directions
+        # # self._initialize_rays_impl()
+        # # initialize the contact data buffer
+        # # self._initialize_contact_impl()
 
-        # self._cell_contact_view.initialize()
+        # cell_centroids, _ = self._cell_view.get_local_poses()
 
-        # load the meshes by parsing the stage
-        # self._initialize_warp_meshes()
-        # initialize the ray start and directions
-        # self._initialize_rays_impl()
+        # cell_centroids_wp = wp.from_torch(cell_centroids, dtype=wp.vec3)
+
+        # # TODO: set dim according to the distribution of cell
+        # self._grid = wp.HashGrid(dim_x=1000, dim_y=1000, dim_z=1000)
+
+        # self._grid.build(cell_centroids_wp, radius=0.016)
 
     def _initialize_warp_meshes(self):
         if len(self.cfg.mesh_prim_paths) != 1:

@@ -149,3 +149,27 @@ def raycast_mesh(
         ray_face_id = ray_face_id.to(device).view(shape[0], shape[1])
 
     return ray_hits.to(device).view(shape), ray_distance, ray_normal, ray_face_id
+
+
+def get_cell_index(
+    contact_positions: torch.Tensor,
+    cell_centroids: wp.array(dtype=wp.vec3),
+    grid_id: wp.int32,
+    device: str,
+):
+
+    num_contacts = contact_positions.size(dim=0)
+
+    contact_positions_wp = wp.from_torch(contact_positions, dtype=wp.vec3)
+
+    cell_index = torch.ones((num_contacts,), dtype=torch.int32, device=device).contiguous() * (-1)
+    cell_index_wp = wp.from_torch(cell_index, dtype=wp.float32)
+
+    wp.launch(
+        kernel=kernels.find_minimum_distance_index,
+        dim=num_contacts,
+        inputs=[contact_positions_wp, cell_centroids, grid_id, grid_radius / 2, cell_index_wp],
+        device=device,
+    )
+
+    return cell_index

@@ -24,7 +24,7 @@ from omni.isaac.lab.scene import InteractiveScene
 from omni.isaac.lab.utils.math import subtract_frame_transforms
 from omni.isaac.lab.utils.timer import Timer
 
-from skin_scene import TestSkinFromFileCfg as MySceneCfg
+from skin_scene import TestSkinGenerationCfg as MySceneCfg
 
 import time
 

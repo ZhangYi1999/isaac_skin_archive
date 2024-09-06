@@ -30,7 +30,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/scripts/skin/skin_run.py",
             "console": "integratedTerminal",
-            "args" : ["--num_envs", "2"],
+            "args" : ["--num_envs", "1"],
             "envFile": "${workspaceFolder}/.vscode/.python.env",
             "justMyCode": false
         },

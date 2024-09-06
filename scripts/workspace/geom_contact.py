@@ -31,29 +31,29 @@ from pxr import UsdGeom, UsdPhysics, UsdLux, Sdf, PhysxSchema, PhysicsSchemaTool
 import omni
 
 
-def on_contact_report_event(self, contact_headers, contact_data):
-    for contact_header in contact_headers:
-        print("Got contact header type: " + str(contact_header.type))
-        print("Actor0: " + str(PhysicsSchemaTools.intToSdfPath(contact_header.actor0)))
-        print("Actor1: " + str(PhysicsSchemaTools.intToSdfPath(contact_header.actor1)))
-        print("Collider0: " + str(PhysicsSchemaTools.intToSdfPath(contact_header.collider0)))
-        print("Collider1: " + str(PhysicsSchemaTools.intToSdfPath(contact_header.collider1)))
-        print("StageId: " + str(contact_header.stage_id))
-        print("Number of contacts: " + str(contact_header.num_contact_data))
+# def on_contact_report_event(self, contact_headers, contact_data):
+#     for contact_header in contact_headers:
+#         print("Got contact header type: " + str(contact_header.type))
+#         print("Actor0: " + str(PhysicsSchemaTools.intToSdfPath(contact_header.actor0)))
+#         print("Actor1: " + str(PhysicsSchemaTools.intToSdfPath(contact_header.actor1)))
+#         print("Collider0: " + str(PhysicsSchemaTools.intToSdfPath(contact_header.collider0)))
+#         print("Collider1: " + str(PhysicsSchemaTools.intToSdfPath(contact_header.collider1)))
+#         print("StageId: " + str(contact_header.stage_id))
+#         print("Number of contacts: " + str(contact_header.num_contact_data))
 
-        contact_data_offset = contact_header.contact_data_offset
-        num_contact_data = contact_header.num_contact_data
+#         contact_data_offset = contact_header.contact_data_offset
+#         num_contact_data = contact_header.num_contact_data
 
-        for index in range(contact_data_offset, contact_data_offset + num_contact_data, 1):
-            print("Contact:")
-            print("Contact position: " + str(contact_data[index].position))
-            print("Contact normal: " + str(contact_data[index].normal))
-            print("Contact impulse: " + str(contact_data[index].impulse))
-            print("Contact separation: " + str(contact_data[index].separation))
-            print("Contact faceIndex0: " + str(contact_data[index].face_index0))
-            print("Contact faceIndex1: " + str(contact_data[index].face_index1))
-            print("Contact material0: " + str(PhysicsSchemaTools.intToSdfPath(contact_data[index].material0)))
-            print("Contact material1: " + str(PhysicsSchemaTools.intToSdfPath(contact_data[index].material1)))
+#         for index in range(contact_data_offset, contact_data_offset + num_contact_data, 1):
+#             print("Contact:")
+#             print("Contact position: " + str(contact_data[index].position))
+#             print("Contact normal: " + str(contact_data[index].normal))
+#             print("Contact impulse: " + str(contact_data[index].impulse))
+#             print("Contact separation: " + str(contact_data[index].separation))
+#             print("Contact faceIndex0: " + str(contact_data[index].face_index0))
+#             print("Contact faceIndex1: " + str(contact_data[index].face_index1))
+#             print("Contact material0: " + str(PhysicsSchemaTools.intToSdfPath(contact_data[index].material0)))
+#             print("Contact material1: " + str(PhysicsSchemaTools.intToSdfPath(contact_data[index].material1)))
 
 
 radius = 1.5
@@ -98,7 +98,7 @@ faces = [
 
 mesh = trimesh.Trimesh(vertices=vertices, faces=faces)
 
-my_world = World(stage_units_in_meters=1.0, backend="torch", device="cpu")
+my_world = World(stage_units_in_meters=1.0, backend="torch", device="cuda:0")
 # my_world.scene.add_default_ground_plane(z_position=-5.0)
 
 sphereLight = UsdLux.SphereLight.Define(get_current_stage(), Sdf.Path("/World/SphereLight"))

@@ -200,22 +200,22 @@ def _spawn_group_mesh_geom_from_mesh(
             # apply material
             bind_physics_material(mesh_prim_path, material_path)
 
-        # note: we apply the rigid properties to the parent prim in case of rigid objects.
-        if cfg.rigid_props is not None:
-            # apply mass properties
-            if cfg.mass_props is not None:
-                schemas.define_mass_properties(mesh_prim_path, cfg.mass_props)
-            # apply rigid properties
-            schemas.define_rigid_body_properties(mesh_prim_path, cfg.rigid_props)
+    # # note: we apply the rigid properties to the parent prim in case of rigid objects.
+    # if cfg.rigid_props is not None:
+    #     # apply mass properties
+    #     if cfg.mass_props is not None:
+    #         schemas.define_mass_properties(prim_path, cfg.mass_props)
+    #     # apply rigid properties
+    #     schemas.define_rigid_body_properties(prim_path, cfg.rigid_props)
 
-        # component = UsdPhysics.FixedJoint.Define(get_current_stage(), prim_path + "/fixedJoint")
+    # component = UsdPhysics.FixedJoint.Define(get_current_stage(), prim_path + "/fixedJoint")
 
-        # component.CreateBody0Rel().SetTargets([Sdf.Path(prim_path)])
-        # component.CreateBody1Rel().SetTargets([Sdf.Path(cfg.attached_mesh)])
-        # component.CreateLocalPos1Attr().Set(Gf.Vec3f(root_translation[0], root_translation[1], root_translation[2]))
-        # component.CreateLocalRot1Attr().Set(
-        #     Gf.Quatf(root_orientation[0], root_orientation[1], root_orientation[2], root_orientation[3])
-        # )
+    # component.CreateBody0Rel().SetTargets([Sdf.Path(prim_path)])
+    # component.CreateBody1Rel().SetTargets([Sdf.Path(cfg.attached_mesh)])
+    # component.CreateLocalPos1Attr().Set(Gf.Vec3f(root_translation[0], root_translation[1], root_translation[2]))
+    # component.CreateLocalRot1Attr().Set(
+    #     Gf.Quatf(root_orientation[0], root_orientation[1], root_orientation[2], root_orientation[3])
+    # )
 
     # if cfg.attached_mesh is not None:
     #     component = UsdPhysics.FixedJoint.Define(get_current_stage(), prim_path + "/fixedJoint")

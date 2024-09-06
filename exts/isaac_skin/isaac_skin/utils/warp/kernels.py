@@ -86,9 +86,10 @@ def raycast_mesh_kernel(
 def find_minimum_distance_index(
     contact_points: wp.array(dtype=wp.vec3),
     cell_centroids: wp.array(dtype=wp.vec3),
+    num_centroids: wp.int32,
     grid: wp.uint64,
     radius: wp.float32,
-    cell_index: wp.array(dtype=wp.int32),
+    dist_wp: wp.array(dtype=wp.float32),
 ):
     tid = wp.tid()
 
@@ -97,17 +98,8 @@ def find_minimum_distance_index(
     # Query neighbors within the given radius
     neighbors = wp.hash_grid_query(grid, contact_point, radius)
 
-    dist = []
-
     for index in neighbors:
+
         cell_centroid = cell_centroids[index]
 
-        dist.append(wp.length(contact_point - cell_centroid))
-
-    dist_wp = wp.array(dist, dtype=wp.float32)
-
-    # Find the index of the minimum distance using wp.argmin
-    min_index = wp.argmin(dist_wp)
-
-    # Set the closest cell index
-    cell_index[tid] = neighbors[min_index]
+        dist_wp[index + tid * num_centroids] = wp.length(contact_point - cell_centroid)

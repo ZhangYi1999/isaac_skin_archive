@@ -153,23 +153,64 @@ def raycast_mesh(
 
 def get_cell_index(
     contact_positions: torch.Tensor,
-    cell_centroids: wp.array(dtype=wp.vec3),
+    cell_centroids: torch.Tensor,
     grid_id: wp.int32,
+    search_radius: float,
     device: str,
 ):
 
     num_contacts = contact_positions.size(dim=0)
+    num_centroids = cell_centroids.size(dim=0)
+
+    torch.set_printoptions(sci_mode=False, precision=4)
 
     contact_positions_wp = wp.from_torch(contact_positions, dtype=wp.vec3)
+    cell_centroids_wp = wp.from_torch(cell_centroids, dtype=wp.vec3)
 
-    cell_index = torch.ones((num_contacts,), dtype=torch.int32, device=device).contiguous() * (-1)
-    cell_index_wp = wp.from_torch(cell_index, dtype=wp.float32)
+    distance = torch.ones((num_contacts * num_centroids), dtype=torch.float32, device=device).contiguous() * torch.inf
+    distance_wp = wp.from_torch(distance, dtype=wp.float32)
 
     wp.launch(
         kernel=kernels.find_minimum_distance_index,
         dim=num_contacts,
-        inputs=[contact_positions_wp, cell_centroids, grid_id, grid_radius / 2, cell_index_wp],
+        inputs=[contact_positions_wp, cell_centroids_wp, num_centroids, grid_id, search_radius, distance_wp],
         device=device,
     )
 
+    distance_matrix = distance.contiguous().view(num_contacts, num_centroids)
+
+    cell_index = torch.argmin(distance_matrix, dim=1)
+
     return cell_index
+
+
+def transform_contact_points(points: torch.tensor, xform):
+
+    translation = xform[0][0]
+    quaternion = xform[1][0]
+
+    # rotation = euler_xyz_from_quat(xform[1])
+
+    quaternion_xyzw = convert_quat(quaternion)
+
+    p = wp.vec3(translation[0], translation[1], translation[2])
+    q = wp.quat(quaternion_xyzw[0], quaternion_xyzw[1], quaternion_xyzw[2], quaternion_xyzw[3])
+
+    transform = wp.transform(p, q)
+
+    num_points = points.size(dim=0)
+
+    points_wp = wp.from_torch(points, dtype=wp.vec3)
+
+    new_points = torch.zeros_like(points)
+
+    new_points_wp = wp.from_torch(new_points, dtype=wp.vec3)
+
+    wp.launch(
+        kernel=kernels.transform_mesh_kernel,
+        dim=num_points,
+        inputs=[transform, points_wp, new_points_wp],
+        device="cuda:0",
+    )
+
+    return new_points

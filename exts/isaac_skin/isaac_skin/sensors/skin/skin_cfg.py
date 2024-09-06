@@ -9,7 +9,7 @@ from omni.isaac.lab.sensors.sensor_base_cfg import SensorBaseCfg
 from omni.isaac.lab.sensors.ray_caster.patterns import PatternBaseCfg
 from .skin import Skin
 
-from isaac_skin.markers import RAY_CASTER_MARKER_CFG
+from isaac_skin.markers import RAY_CASTER_MARKER_CFG, CONTACT_MARKER_CFG
 from isaac_skin.sim import MeshHexagonalPrismGroupCfg
 
 
@@ -45,9 +45,13 @@ class SkinCfg(SensorBaseCfg):
     spawn: MeshHexagonalPrismGroupCfg | None = None
     """Spawn configuration for the skin. Defaults to None."""
 
-    visualizer_cfg: VisualizationMarkersCfg = RAY_CASTER_MARKER_CFG.replace(prim_path="/Visuals/RayCaster")
+    ray_visualizer_cfg: VisualizationMarkersCfg = RAY_CASTER_MARKER_CFG.replace(prim_path="/Visuals/RayCaster")
     """The configuration object for the visualization markers. Defaults to RAY_CASTER_MARKER_CFG.
 
     Note:
         This attribute is only used when debug visualization is enabled.
     """
+
+    contact_visualizer_cfg: VisualizationMarkersCfg = CONTACT_MARKER_CFG.replace(prim_path="/Visuals/Contact")
+
+    debug_vis: bool = True

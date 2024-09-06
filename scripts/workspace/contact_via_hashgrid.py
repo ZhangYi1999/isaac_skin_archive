@@ -396,17 +396,17 @@ if __name__ == "__main__":
 
             contact_index_list = torch.nonzero(net_forces_buffer.flatten() > 0).flatten().tolist()
 
-            for index in contact_index_list:
-                prim_path = cell_view.prims[index].GetPath()
-                bind_visual_material(prim_path, "/World/materials/contact_material")
-                # if index % (cell_rows * cell_cols) == 0:
+            # for index in contact_index_list:
+            #     prim_path = cell_view.prims[index].GetPath()
+            #     bind_visual_material(prim_path, "/World/materials/contact_material")
+            # if index % (cell_rows * cell_cols) == 0:
 
-                #     env_id = int(index / (cell_rows * cell_cols))
-                #     print(prim_path)
-                #     print(net_forces_buffer[env_id])
-                #     print(local_contact_points[starts[env_id] : starts[env_id] + counts[env_id]])
-                #     print(cell_index[starts[env_id] : starts[env_id] + counts[env_id]])
+            #     env_id = int(index / (cell_rows * cell_cols))
+            #     print(prim_path)
+            #     print(net_forces_buffer[env_id])
+            #     print(local_contact_points[starts[env_id] : starts[env_id] + counts[env_id]])
+            #     print(cell_index[starts[env_id] : starts[env_id] + counts[env_id]])
 
-                #     # [ 1.2062e-01,  1.2190e-01, -4.8496e-03]
+            #     # [ 1.2062e-01,  1.2190e-01, -4.8496e-03]
 
             my_world.step(render=True)

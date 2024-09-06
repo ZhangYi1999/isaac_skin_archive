@@ -358,20 +358,20 @@ class Skin(SensorBase):
 
             # world point convert to local point
 
-            prim_pose = self._prim_view.get_world_poses()
+            pos_w, quat_w = self._prim_view.get_world_poses()
 
-            # pos_w = pos_w[in_contact_env_ids].clone()
-            # quat_w = quat_w[in_contact_env_ids].clone()
+            pos_w = pos_w[in_contact_env_ids].clone()
+            quat_w = quat_w[in_contact_env_ids].clone()
 
-            # quat_w_inv = quat_inv(quat_w)
-
+            quat_w_inv = quat_inv(quat_w)
+            pos_w_inv = -1 * quat_apply(quat_w_inv, pos_w)
             # quat_w_inv_repeat = quat_w_inv.repeat_interleave(counts.flatten(), dim=0)
-            pos_w_repeat = pos_w.repeat_interleave(counts.flatten(), dim=0)
+            # pos_w_repeat = pos_w.repeat_interleave(counts.flatten(), dim=0)
 
             # local_contact_points = quat_apply(quat_w_inv_repeat, env_contact_points)
-            # local_contact_points = transform_contact_points(env_contact_points, prim_pose)
+            local_contact_points = transform_contact_points(env_contact_points, (pos_w_inv, quat_w_inv))
 
-            local_contact_points = env_contact_points
+            # local_contact_points = env_contact_points
 
             local_contact_points_with_offset = local_contact_points - self.grid_offset
 

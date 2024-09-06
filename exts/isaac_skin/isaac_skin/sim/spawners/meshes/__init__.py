@@ -1,2 +1,2 @@
-from .meshes import spawn_mesh_hexagonal_prism, spawn_mesh_hexagonal_prism_group
+from .meshes import spawn_mesh_hexagonal_prism, spawn_mesh_hexagonal_prism_group, create_trimesh_hexagonal_prism
 from .meshes_cfg import MeshHexagonalPrismCfg, MeshHexagonalPrismGroupCfg

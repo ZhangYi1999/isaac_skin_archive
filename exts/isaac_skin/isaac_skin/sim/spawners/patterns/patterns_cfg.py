@@ -83,5 +83,7 @@ class FilePatternCfg(PatternBaseCfg):
 
     func: Callable = patterns.pattern_from_file
 
+    mode: Literal["cylinder", "plane"] = "cylinder"
+
     config_file_path: str = MISSING
     """Path of config file of skin group."""

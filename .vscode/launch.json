@@ -21,7 +21,7 @@
             "request": "launch",
             "program": "${file}",
             "console": "integratedTerminal",
-            "args" : ["--num_envs", "1"],
+            "args" : ["--num_envs", "25"],
             "envFile": "${workspaceFolder}/.vscode/.python.env",
         },
         {
@@ -31,6 +31,26 @@
             "program": "${workspaceFolder}/scripts/skin/skin_run.py",
             "console": "integratedTerminal",
             "args" : ["--num_envs", "1"],
+            "envFile": "${workspaceFolder}/.vscode/.python.env",
+            "justMyCode": false
+        },
+        {
+            "name": "Static Skin Run",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/skin/static_skin_run.py",
+            "console": "integratedTerminal",
+            "args" : ["--num_envs", "1"],
+            "envFile": "${workspaceFolder}/.vscode/.python.env",
+            "justMyCode": false
+        },
+        {
+            "name": "Evaluation",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/skin/evaluation.py",
+            "console": "integratedTerminal",
+            "args" : ["--num_envs", "512", "--headless"],
             "envFile": "${workspaceFolder}/.vscode/.python.env",
             "justMyCode": false
         },

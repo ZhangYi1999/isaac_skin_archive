@@ -13,6 +13,26 @@ def transform_mesh_kernel(
 
 
 @wp.kernel
+def transform_meshes_kernel(
+    translations: wp.array(dtype=wp.vec3),
+    orientations: wp.array(dtype=wp.vec4),
+    points: wp.array(dtype=wp.vec3),
+    new_points: wp.array(dtype=wp.vec3),
+):
+    tid = wp.tid()
+
+    t = translations[tid]
+    o = orientations[tid]
+
+    p = wp.vec3(t[0], t[1], t[2])
+    q = wp.quat(o[0], o[1], o[2], o[3])
+
+    transform = wp.transform(p, q)
+
+    new_points[tid] = wp.transform_point(transform, points[tid])
+
+
+@wp.kernel
 def raycast_mesh_kernel(
     num_ray_per_mesh: int,
     mesh_ids: wp.array(dtype=wp.uint64),

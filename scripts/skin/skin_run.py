@@ -57,32 +57,33 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
     sim._timeline.pause()
 
     while simulation_app.is_running():
-
         start_time = time.time()
 
-        if sim.current_time > 2.0:
+        if sim.is_playing():
 
-            jacobian = robot.root_physx_view.get_jacobians()[
-                :, robot_entity_cfg.body_ids[0] - 1, :, robot_entity_cfg.joint_ids
-            ]
-            ee_pose_w = robot.data.body_state_w[:, robot_entity_cfg.body_ids[0], 0:7]  # type: ignore
-            root_pose_w = robot.data.root_state_w[:, 0:7]
-            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
-            # compute frame in root frame
-            ee_pos_b, ee_quat_b = subtract_frame_transforms(
-                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
-            )
+            if sim.current_time > 2.0:
 
-            if run_once:
-                run_once = False
-                r_ee_goal = ee_pose_w[0]
-                r_ee_goal[1] = -0.05
-                # r_ee_goal[2] -= 0.3
-                diff_ik_controller.set_command(r_ee_goal)
-            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+                jacobian = robot.root_physx_view.get_jacobians()[
+                    :, robot_entity_cfg.body_ids[0] - 1, :, robot_entity_cfg.joint_ids
+                ]
+                ee_pose_w = robot.data.body_state_w[:, robot_entity_cfg.body_ids[0], 0:7]  # type: ignore
+                root_pose_w = robot.data.root_state_w[:, 0:7]
+                joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+                # compute frame in root frame
+                ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                    root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+                )
 
-            robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
-        scene.write_data_to_sim()
+                if run_once:
+                    run_once = False
+                    r_ee_goal = ee_pose_w[0]
+                    r_ee_goal[1] = -0.05
+                    # r_ee_goal[2] -= 0.3
+                    diff_ik_controller.set_command(r_ee_goal)
+                joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+
+                robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+            scene.write_data_to_sim()
 
         # perform step
         sim.step()
@@ -90,17 +91,8 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
         # update buffers
         scene.update(sim_dt)
 
-        # left_block_forces = scene["left_block_skin"].data.net_forces_w
-
-        # left_max_force = torch.max(left_block_forces).item()
-
-        # if left_max_force > 0.0:
-        #     print(f"max force: {left_max_force}")
-
         end_time = time.time()
         fps = 1 / (end_time - start_time)
-
-        # print(f"fps: {fps:.2f}")
 
 
 def main():

@@ -61,11 +61,11 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
     count = 0
     while simulation_app.is_running() and sim.current_time < 0.6:
 
-        data_dict = scene["contact_forces"].data.all_forces_data.copy()
+        # data_dict = scene["contact_forces"].data.all_forces_data.copy()
 
-        record_data["t"].append(sim.current_time)
+        # record_data["t"].append(sim.current_time)
 
-        record_data["force_01"].append(data_dict["force_buffer"].tolist()[0][0])
+        # record_data["force_01"].append(data_dict["force_buffer"].tolist()[0][0])
 
         # for key in data_dict:
         #     value = data_dict[key]

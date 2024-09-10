@@ -13,7 +13,7 @@
             </pos>
             <rot>
                 <matrix rows="3" cols="3">
-                    <element row="0" col="0">1.0000000</element>
+                    <!-- <element row="0" col="0">1.0000000</element>
                     <element row="0" col="1">0.0000000</element>
                     <element row="0" col="2">0.0000000</element>
                     <element row="1" col="0">0.0000000</element>
@@ -21,7 +21,16 @@
                     <element row="1" col="2">-0.7070966</element>
                     <element row="2" col="0">0.0000000</element>
                     <element row="2" col="1">0.7070966</element>
-                    <element row="2" col="2">-0.7071169</element>
+                    <element row="2" col="2">-0.7071169</element> -->
+                    <element row="0" col="0">1.0000000</element>
+                    <element row="0" col="1">0.0000000</element>
+                    <element row="0" col="2">0.0000000</element>
+                    <element row="1" col="0">0.0000000</element>
+                    <element row="1" col="1">0.7070962</element>
+                    <element row="1" col="2">0.7071174</element>
+                    <element row="2" col="0">0.0000000</element>
+                    <element row="2" col="1">-0.7071174</element>
+                    <element row="2" col="2">0.7070962</element>
                 </matrix>
             </rot>
         </tf_rootCell_base>

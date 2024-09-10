@@ -38,6 +38,39 @@ def transform_mesh(mesh: wp.Mesh, xform):
     return wp.Mesh(points=new_points, indices=indices)
 
 
+def transform_meshes(points, translations, orientations, new_meshes):
+
+    translations_repeat = translations.repeat_interleave(8, dim=0)
+
+    translations_wp = wp.from_torch(translations_repeat, dtype=wp.vec3)
+
+    orientations_repeat = orientations.repeat_interleave(8, dim=0)
+
+    orientations_wp = wp.from_torch(orientations_repeat, dtype=wp.vec4)
+
+    points_wp = wp.from_torch(points, dtype=wp.vec3)
+    new_points = points.clone()
+    new_points_wp = wp.from_torch(new_points, dtype=wp.vec3)
+    num_points = points.size(dim=0)
+
+    wp.launch(
+        kernel=kernels.transform_meshes_kernel,
+        dim=num_points,
+        inputs=[translations_wp, orientations_wp, points_wp, new_points_wp],
+        device="cuda:0",
+    )
+
+    new_points_per_mesh = new_points.view(-1, 8, 3)
+
+    mesh_ids = []
+
+    for i, new_mesh in enumerate(new_meshes):
+        new_mesh.points = wp.from_torch(new_points_per_mesh[i], dtype=wp.vec3)
+        mesh_ids.append(new_mesh.id)
+
+    return mesh_ids
+
+
 def raycast_mesh(
     ray_starts: torch.Tensor,
     ray_directions: torch.Tensor,

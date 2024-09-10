@@ -38,6 +38,7 @@ If everything executes correctly, it should create a file .python.env in the .vs
     hand_link_left:
       parent: l_ee_link
       pose: [0.103, -0.0247, 0.0247, -0.92389, 0, 0, 0.38268] # x y z x y z w
+      [0.103,−0.0247,0.0247,0.92389,0,0,−0.38268]
     hand_link_right:
       parent: r_ee_link
       pose: [0.103, 0.0247, 0.0247, 0.92389, 0, 0, 0.38268] # x y z x y z w

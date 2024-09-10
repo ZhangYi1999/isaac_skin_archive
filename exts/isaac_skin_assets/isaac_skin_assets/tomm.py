@@ -11,7 +11,7 @@ from omni.isaac.lab.utils.assets import ISAACLAB_NUCLEUS_DIR
 
 TOMM_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
-        usd_path="./resources/usd/from_urdf/tomm.usd",
+        usd_path="./resources/usd/from_urdf/tomm_old.usd",
         rigid_props=sim_utils.RigidBodyPropertiesCfg(
             disable_gravity=False,
             max_depenetration_velocity=5.0,

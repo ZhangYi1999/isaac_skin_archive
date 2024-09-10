@@ -31,20 +31,52 @@ def grid_pattern(cfg: patterns_cfg.GridPatternCfg):
     return root_translation, root_orientation, cells
 
 
-def hive_pattern(cfg: patterns_cfg.HivePatternCfg):
+# def hive_pattern(cfg: patterns_cfg.HivePatternCfg):
 
+#     root_translation = (0, 0, 0)
+#     root_orientation = (1, 0, 0, 0)
+#     cells = {"ids": [], "translations": [], "orientations": []}
+
+#     id = 0
+#     for row in range(cfg.row):
+#         for col in range(cfg.col):
+#             x = col * cfg.hexagon_radius * 1.5 * 1.1
+#             if col % 2 == 0:
+#                 y = row * cfg.hexagon_radius * math.sqrt(3) * 1.1
+#             else:
+#                 y = (row + 0.5) * cfg.hexagon_radius * math.sqrt(3) * 1.1
+#             cells["ids"].append(id)
+#             cells["translations"].append((x, y, cfg.height))
+#             cells["orientations"].append((1, 0, 0, 0))
+#             id += 1
+
+#     return root_translation, root_orientation, cells
+
+
+def hive_pattern(cfg: patterns_cfg.HivePatternCfg):
     root_translation = (0, 0, 0)
     root_orientation = (1, 0, 0, 0)
     cells = {"ids": [], "translations": [], "orientations": []}
 
     id = 0
+    # Calculate the total width and height of the pattern
+    max_x = (cfg.col - 1) * cfg.hexagon_radius * 1.5 * 1.1
+    max_y = (cfg.row - 1) * cfg.hexagon_radius * math.sqrt(3) * 1.1
+    # Adjust for odd columns which offset the rows
+    if cfg.col > 1:
+        max_y += 0.5 * cfg.hexagon_radius * math.sqrt(3) * 1.1
+
+    # Center the pattern by shifting x and y
+    x_offset = max_x / 2
+    y_offset = max_y / 2
+
     for row in range(cfg.row):
         for col in range(cfg.col):
-            x = col * cfg.hexagon_radius * 1.5 * 1.1
+            x = col * cfg.hexagon_radius * 1.5 * 1.1 - x_offset
             if col % 2 == 0:
-                y = row * cfg.hexagon_radius * math.sqrt(3) * 1.1
+                y = row * cfg.hexagon_radius * math.sqrt(3) * 1.1 - y_offset
             else:
-                y = (row + 0.5) * cfg.hexagon_radius * math.sqrt(3) * 1.1
+                y = (row + 0.5) * cfg.hexagon_radius * math.sqrt(3) * 1.1 - y_offset
             cells["ids"].append(id)
             cells["translations"].append((x, y, cfg.height))
             cells["orientations"].append((1, 0, 0, 0))
